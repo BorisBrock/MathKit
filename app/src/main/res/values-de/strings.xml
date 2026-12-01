@@ -104,6 +104,35 @@
     <string name="tool_factor_subtitle">Ein Polynom als Produkt schreiben</string>
     <string name="tool_factor_keywords">faktorisieren,ausklammern,zerlegen,linearfaktoren,linearfaktorzerlegung,produktform</string>
 
+    <string name="tool_triangle_title">Dreieck</string>
+    <string name="tool_triangle_subtitle">Drei beliebige Werte ergeben alle Seiten und Winkel</string>
+    <string name="tool_triangle_keywords">dreieck,trigonometrie,sinussatz,kosinussatz,sss,sws,wsw,sww,ssw,winkel,seiten,dreiecksberechnung</string>
+    <string name="tool_right_triangle_title">Rechtwinkliges Dreieck</string>
+    <string name="tool_right_triangle_subtitle">Pythagoras, Sinus, Kosinus und Tangens</string>
+    <string name="tool_right_triangle_keywords">pythagoras,satz des pythagoras,rechter winkel,rechtwinklig,hypotenuse,kathete,ankathete,gegenkathete,sin,cos,tan</string>
+    <string name="tool_circle_title">Kreis</string>
+    <string name="tool_circle_subtitle">Radius, Durchmesser, Umfang und Fläche</string>
+    <string name="tool_circle_keywords">kreis,radius,durchmesser,umfang,kreisfläche,flächeninhalt,pi</string>
+    <string name="tool_rectangle_title">Rechteck</string>
+    <string name="tool_rectangle_subtitle">Seiten, Diagonale, Fläche und Umfang</string>
+    <string name="tool_rectangle_keywords">rechteck,quadrat,diagonale,flächeninhalt,umfang,seiten</string>
+
+    <!-- Interactive figures -->
+    <string name="geo_hint">Tippe auf einen Wert in der Figur und gib ihn ein. Sobald %1$d Werte bekannt sind, füllt sich der Rest aus. Ein neuer Wert ersetzt den ältesten.</string>
+    <string name="geo_clear">Werte löschen</string>
+    <string name="geo_side_a">Seite a</string>
+    <string name="geo_side_b">Seite b</string>
+    <string name="geo_side_c">Seite c</string>
+    <string name="geo_angle_alpha">Winkel α</string>
+    <string name="geo_angle_beta">Winkel β</string>
+    <string name="geo_angle_gamma">Winkel γ</string>
+    <string name="geo_area">Fläche</string>
+    <string name="geo_perimeter">Umfang</string>
+    <string name="geo_radius">Radius</string>
+    <string name="geo_diameter">Durchmesser</string>
+    <string name="geo_circumference">Umfang</string>
+    <string name="geo_diagonal">Diagonale</string>
+
     <string name="tool_gcd_title">ggT und kgV</string>
     <string name="tool_gcd_subtitle">Größter gemeinsamer Teiler und kleinstes gemeinsames Vielfaches</string>
     <string name="tool_gcd_keywords">ggt,kgv,größter gemeinsamer teiler,kleinstes gemeinsames vielfaches,hauptnenner,euklid,euklidischer algorithmus,brüche kürzen</string>

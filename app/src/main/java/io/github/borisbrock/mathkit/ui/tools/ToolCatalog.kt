@@ -45,6 +45,10 @@ object ToolCatalog {
         ToolInfo(ToolId.QUADRATIC, ToolCategory.ALGEBRA, R.string.tool_quadratic_title, R.string.tool_quadratic_subtitle, R.string.tool_quadratic_keywords),
         ToolInfo(ToolId.EXPAND, ToolCategory.ALGEBRA, R.string.tool_expand_title, R.string.tool_expand_subtitle, R.string.tool_expand_keywords),
         ToolInfo(ToolId.FACTOR, ToolCategory.ALGEBRA, R.string.tool_factor_title, R.string.tool_factor_subtitle, R.string.tool_factor_keywords),
+        ToolInfo(ToolId.TRIANGLE, ToolCategory.GEOMETRY, R.string.tool_triangle_title, R.string.tool_triangle_subtitle, R.string.tool_triangle_keywords),
+        ToolInfo(ToolId.RIGHT_TRIANGLE, ToolCategory.GEOMETRY, R.string.tool_right_triangle_title, R.string.tool_right_triangle_subtitle, R.string.tool_right_triangle_keywords),
+        ToolInfo(ToolId.CIRCLE, ToolCategory.GEOMETRY, R.string.tool_circle_title, R.string.tool_circle_subtitle, R.string.tool_circle_keywords),
+        ToolInfo(ToolId.RECTANGLE, ToolCategory.GEOMETRY, R.string.tool_rectangle_title, R.string.tool_rectangle_subtitle, R.string.tool_rectangle_keywords),
         ToolInfo(ToolId.GCD_LCM, ToolCategory.NUMBERS, R.string.tool_gcd_title, R.string.tool_gcd_subtitle, R.string.tool_gcd_keywords),
         ToolInfo(ToolId.PRIME_FACTORS, ToolCategory.NUMBERS, R.string.tool_primes_title, R.string.tool_primes_subtitle, R.string.tool_primes_keywords),
     )
