@@ -1,6 +1,7 @@
 package io.github.borisbrock.mathkit.ui.tools
 
 import androidx.compose.foundation.layout.Arrangement
+import io.github.borisbrock.mathkit.ui.MathText
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -133,7 +134,7 @@ fun ResultCard(answers: List<Pair<String, String>>, calculatorText: String?, onU
                 if (label.isNotEmpty()) {
                     Text(label, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
                 }
-                Text(
+                MathText(
                     value,
                     style = if (i == 0) MathType.preview else MathType.stepMath,
                     color = if (i == 0) colors.primary else colors.onSurface,
@@ -175,7 +176,7 @@ fun StepsCard(steps: List<Step>) {
                 steps.forEachIndexed { i, step ->
                     if (i > 0) HorizontalDivider(Modifier.padding(vertical = 8.dp), color = colors.outlineVariant)
                     Text(step.explanation, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                    if (step.math.isNotEmpty()) Text(step.math, style = MathType.stepMath, color = colors.onSurface)
+                    if (step.math.isNotEmpty()) MathText(step.math, style = MathType.stepMath, color = colors.onSurface)
                 }
             }
         }

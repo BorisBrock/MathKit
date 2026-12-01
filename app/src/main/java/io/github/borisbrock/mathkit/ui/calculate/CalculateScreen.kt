@@ -1,6 +1,7 @@
 package io.github.borisbrock.mathkit.ui.calculate
 
 import io.github.borisbrock.mathkit.ui.labelRes
+import io.github.borisbrock.mathkit.ui.MathText
 import io.github.borisbrock.mathkit.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
@@ -125,7 +126,7 @@ private fun Display(
                     textAlign = TextAlign.End,
                 )
                 state.result != null -> ResultArea(state.result, state.variables.map { it.name }, onToggleResultForm, onLens, onStore, onOpenTool)
-                state.preview != null -> Text(
+                state.preview != null -> MathText(
                     state.preview,
                     style = MathType.preview,
                     color = colors.onSurfaceVariant,
@@ -172,7 +173,7 @@ private fun ResultArea(
     Column(horizontalAlignment = Alignment.End) {
         Text(stringResource(analysis.kind.labelRes), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         val answer = if (card.showAlternate) analysis.alternateAnswer ?: analysis.answer else analysis.answer
-        Text(
+        MathText(
             answer,
             style = MathType.result,
             color = colors.primary,
@@ -242,14 +243,14 @@ private fun LensPanel(content: LensContent, relatedTool: ToolId?, onOpenTool: (T
                 is LensContent.Steps -> content.steps.forEachIndexed { i, step ->
                     if (i > 0) HorizontalDivider(Modifier.padding(vertical = 8.dp), color = colors.outlineVariant)
                     Text(step.explanation, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                    Text(step.math, style = MathType.stepMath, color = colors.onSurface)
+                    MathText(step.math, style = MathType.stepMath, color = colors.onSurface)
                 }
                 is LensContent.Facts -> content.rows.forEach { (label, value) ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
                         if (label.isNotEmpty()) {
                             Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.width(120.dp))
                         }
-                        Text(value, style = MathType.stepMath, color = colors.onSurface, modifier = Modifier.weight(1f))
+                        MathText(value, style = MathType.stepMath, color = colors.onSurface, modifier = Modifier.weight(1f))
                     }
                 }
             }
