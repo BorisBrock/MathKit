@@ -35,4 +35,6 @@ val LensId.labelRes: Int
         LensId.DIVISORS -> R.string.lens_divisors
         LensId.EXPAND -> R.string.lens_expand
         LensId.FACTOR -> R.string.lens_factor
+        LensId.DERIVATIVE -> R.string.lens_derivative
+        LensId.INTEGRAL -> R.string.lens_integral
     }

@@ -68,7 +68,7 @@ class GraphingTest {
         val f = (calc.analyze("sin(x) * x") as CalcResult.Ok).analysis
         assertEquals(InputKind.FUNCTION, f.kind)
         assertEquals("y = sin(x) × x", f.answer)
-        assertEquals(listOf(LensId.GRAPH), f.lenses)
+        assertEquals(listOf(LensId.GRAPH, LensId.DERIVATIVE, LensId.INTEGRAL), f.lenses)
         assertEquals(null, calc.preview("x^2"))
         val eq = (calc.analyze("2x + 3 = 11") as CalcResult.Ok).analysis
         assertEquals(listOf("2x + 3", "11"), calc.graphFunctions(eq).map { it.text })
