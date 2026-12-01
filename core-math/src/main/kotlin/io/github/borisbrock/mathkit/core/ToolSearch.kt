@@ -13,6 +13,7 @@ enum class ToolId {
     DERIVATIVE,
     INTEGRAL,
     LIMIT,
+    UNIT_CONVERTER,
     GCD_LCM,
     PRIME_FACTORS,
 }
