@@ -23,6 +23,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.borisbrock.mathkit.ui.calculate.CalculateScreen
 import io.github.borisbrock.mathkit.ui.calculate.CalculatorViewModel
+import io.github.borisbrock.mathkit.ui.graph.GraphScreen
+import io.github.borisbrock.mathkit.ui.graph.GraphViewModel
 import io.github.borisbrock.mathkit.ui.notebook.NotebookScreen
 import io.github.borisbrock.mathkit.ui.placeholder.ComingSoonScreen
 
@@ -35,9 +37,13 @@ enum class Tab(val label: String, val icon: ImageVector) {
 }
 
 @Composable
-fun MathKitApp(viewModel: CalculatorViewModel = viewModel()) {
+fun MathKitApp(
+    viewModel: CalculatorViewModel = viewModel(),
+    graphViewModel: GraphViewModel = viewModel(),
+) {
     var tab by rememberSaveable { mutableStateOf(Tab.CALCULATE) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val graphState by graphViewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -61,13 +67,25 @@ fun MathKitApp(viewModel: CalculatorViewModel = viewModel()) {
                 onKey = viewModel::onKey,
                 onToggleAngle = viewModel::toggleAngleUnit,
                 onToggleResultForm = viewModel::toggleResultForm,
-                onLens = viewModel::onLens,
+                onLens = { lens ->
+                    if (lens.opensGraph) {
+                        // "Graph" sends the result to the Graph tab.
+                        graphViewModel.addAll(viewModel.graphFunctions())
+                        tab = Tab.GRAPH
+                    } else {
+                        viewModel.onLens(lens)
+                    }
+                },
                 modifier = modifier,
             )
-            Tab.GRAPH -> ComingSoonScreen(
-                Tab.GRAPH.icon, "Graph",
-                "Simple 2D graphs are the next step of the MVP. Results will offer a Graph lens that opens here.",
-                modifier,
+            Tab.GRAPH -> GraphScreen(
+                state = graphState,
+                onDraftChange = graphViewModel::onDraftChange,
+                onAdd = { graphViewModel.addDraft(viewModel.lastAnswer) },
+                onRemove = graphViewModel::remove,
+                onViewportChange = graphViewModel::setViewport,
+                onResetView = graphViewModel::resetView,
+                modifier = modifier,
             )
             Tab.TOOLS -> ComingSoonScreen(
                 Tab.TOOLS.icon, "Tools",

@@ -16,7 +16,7 @@ class LinearTest {
         val a = ok("2x + 3 = 11")
         assertEquals(InputKind.EQUATION, a.kind)
         assertEquals("x = 4", a.answer)
-        assertEquals(listOf(LensId.SOLVE_STEPS, LensId.CHECK), a.lenses)
+        assertEquals(listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH, LensId.CHECK), a.lenses)
         val steps = (calc.lens(a, LensId.SOLVE_STEPS) as LensContent.Steps).steps
         assertEquals(
             listOf(
@@ -50,7 +50,6 @@ class LinearTest {
         val a = ok("3x = 2")
         assertEquals("x = 2/3", a.answer)
         assertEquals("x = ≈ 0.666666666667", a.alternateAnswer)
-        assertTrue(LensId.DECIMAL in a.lenses)
     }
 
     @Test
@@ -76,10 +75,13 @@ class LinearTest {
     }
 
     @Test
-    fun `quadratics are not supported yet`() {
-        val r = calc.analyze("x^2 = 4")
-        assertIs<CalcResult.Error>(r)
-        assertEquals(SmartCalculator.NOT_LINEAR_YET, r.message)
+    fun `quadratics are not solved yet but can be graphed`() {
+        val a = ok("x^2 = 4")
+        assertEquals("No exact solver yet", a.answer)
+        assertEquals(listOf(LensId.GRAPH_BOTH), a.lenses)
+        val fs = calc.graphFunctions(a)
+        assertEquals(listOf("x^2", "4"), fs.map { it.text })
+        assertEquals(9.0, fs[0](3.0))
     }
 
     @Test
@@ -87,6 +89,7 @@ class LinearTest {
         val a = ok("2(x + 3) - x")
         assertEquals(InputKind.EXPRESSION_IN_X, a.kind)
         assertEquals("x + 6", a.answer)
+        assertEquals(listOf(LensId.GRAPH, LensId.FIND_ROOT), a.lenses)
         val steps = (calc.lens(a, LensId.FIND_ROOT) as LensContent.Steps).steps
         assertEquals("x = −6", steps.last().math)
     }
