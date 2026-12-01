@@ -4,18 +4,17 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,15 +22,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CenterFocusStrong
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.BottomSheetScaffold
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +52,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -80,10 +75,9 @@ fun curveColor(index: Int): Color {
 }
 
 /**
- * The Graph tab: a full-screen canvas, with the function list in a bottom
- * sheet that you pull up when you need it.
+ * The Graph tab: an always-visible function input at the top, the plotted
+ * functions as removable chips below it, and the canvas filling the rest.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GraphScreen(
     state: GraphUiState,
@@ -94,16 +88,10 @@ fun GraphScreen(
     onResetView: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val sheetState = rememberBottomSheetScaffoldState()
-    BottomSheetScaffold(
-        scaffoldState = sheetState,
-        sheetPeekHeight = 96.dp,
-        sheetContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        containerColor = MaterialTheme.colorScheme.background,
-        sheetContent = { FunctionList(state, onDraftChange, onAdd, onRemove) },
-        modifier = modifier,
-    ) { inner ->
-        Box(Modifier.fillMaxSize().padding(inner)) {
+    Column(modifier.fillMaxSize()) {
+        FunctionInput(state, onDraftChange, onAdd)
+        if (state.entries.isNotEmpty()) FunctionChips(state, onRemove)
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             GraphCanvas(state, onViewportChange, Modifier.fillMaxSize())
             Row(
                 Modifier.align(Alignment.TopEnd).padding(12.dp),
@@ -119,69 +107,53 @@ fun GraphScreen(
                     Icon(Icons.Outlined.CenterFocusStrong, contentDescription = "Reset view")
                 }
             }
-            if (state.entries.isEmpty()) {
-                Text(
-                    "Type a function below, or tap Graph on a result.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 72.dp, start = 32.dp, end = 32.dp)
-                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f))
-                        .padding(8.dp),
-                )
-            }
         }
     }
 }
 
 @Composable
-private fun FunctionList(
-    state: GraphUiState,
-    onDraftChange: (String) -> Unit,
-    onAdd: () -> Unit,
-    onRemove: (Long) -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp).imePadding(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+private fun FunctionInput(state: GraphUiState, onDraftChange: (String) -> Unit, onAdd: () -> Unit) {
+    val error = state.draftError
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            if (state.entries.isEmpty()) "Functions" else "Functions (${state.entries.size})",
-            style = MaterialTheme.typography.titleMedium,
+        OutlinedTextField(
+            value = state.draft,
+            onValueChange = onDraftChange,
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+            label = { Text("Add a function") },
+            placeholder = { Text("y = x^2 − 1") },
+            isError = error != null,
+            supportingText = if (error != null) {
+                { Text(error) }
+            } else {
+                null
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done, autoCorrectEnabled = false),
+            keyboardActions = KeyboardActions(onDone = { onAdd() }),
         )
-        for (entry in state.entries) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(12.dp).background(curveColor(entry.colorIndex), CircleShape))
-                Spacer(Modifier.width(12.dp))
-                Text("y = " + entry.function.text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                IconButton(onClick = { onRemove(entry.id) }) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Remove ${entry.function.text}")
-                }
-            }
+        FilledTonalIconButton(onClick = onAdd, modifier = Modifier.padding(start = 8.dp)) {
+            Icon(Icons.Outlined.Add, contentDescription = "Add function")
         }
-        val error = state.draftError
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = state.draft,
-                onValueChange = onDraftChange,
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                placeholder = { Text("y = x^2 − 1") },
-                isError = state.draftError != null,
-                supportingText = if (error != null) {
-                    { Text(error) }
-                } else {
-                    null
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done, autoCorrectEnabled = false),
-                keyboardActions = KeyboardActions(onDone = { onAdd() }),
+    }
+}
+
+@Composable
+private fun FunctionChips(state: GraphUiState, onRemove: (Long) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (entry in state.entries) {
+            InputChip(
+                selected = false,
+                onClick = { onRemove(entry.id) },
+                label = { Text("y = " + entry.function.text) },
+                leadingIcon = { Box(Modifier.size(10.dp).background(curveColor(entry.colorIndex), CircleShape)) },
+                trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = "Remove", modifier = Modifier.size(18.dp)) },
             )
-            IconButton(onClick = onAdd) {
-                Icon(Icons.Outlined.Add, contentDescription = "Add function", tint = colors.primary)
-            }
         }
     }
 }
