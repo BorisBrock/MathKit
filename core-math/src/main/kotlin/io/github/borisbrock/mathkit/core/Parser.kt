@@ -120,6 +120,7 @@ internal class Lexer(private val s: String) {
 
 private class TokenParser(private val tokens: List<Token>) {
     private var pos = 0
+    private var inExponent = 0
 
     fun peek() = tokens[pos]
     fun next() = tokens[pos++]
@@ -162,7 +163,13 @@ private class TokenParser(private val tokens: List<Token>) {
         if (peek().type == T.POWER) {
             next()
             if (peek().type == T.END) throw MathError(tr("Missing exponent", "Der Exponent fehlt"))
-            return Expr.Bin(Op.POW, base, unary())
+            // In an exponent the fraction bar does not bind tighter: x^2/2 is (x^2)/2, not x^(2/2).
+            inExponent++
+            try {
+                return Expr.Bin(Op.POW, base, unary())
+            } finally {
+                inExponent--
+            }
         }
         return base
     }
@@ -199,7 +206,7 @@ private class TokenParser(private val tokens: List<Token>) {
         val num = Expr.Num(Rational.parseDecimal(t.text), t.text)
         val bar = at(0)
         val den = at(1)
-        if (bar.type == T.DIVIDE && bar.text == "/" && den.type == T.NUMBER && isInteger(t) && isInteger(den)) {
+        if (inExponent == 0 && bar.type == T.DIVIDE && bar.text == "/" && den.type == T.NUMBER && isInteger(t) && isInteger(den)) {
             val after = at(2).type
             if (after != T.POWER && after != T.BANG && after != T.PERCENT) {
                 pos += 2
@@ -215,7 +222,14 @@ private class TokenParser(private val tokens: List<Token>) {
 
     private fun parenthesized(): Expr {
         if (peek().type == T.RPAREN) throw MathError(tr("Empty parentheses", "Leere Klammern"))
-        val inner = expression()
+        // Inside brackets the usual rules apply again, also within an exponent.
+        val outer = inExponent
+        inExponent = 0
+        val inner = try {
+            expression()
+        } finally {
+            inExponent = outer
+        }
         when (peek().type) {
             T.RPAREN -> next()
             T.END -> Unit // forgive missing closing parentheses at the end

@@ -66,6 +66,10 @@ fun ToolsScreen(
 @Composable
 private fun ToolContent(request: ToolRequest, onBack: () -> Unit, onUseInCalculator: (String) -> Unit) {
     when (request.id) {
+        ToolId.EQUATION_SOLVER -> EquationTool(request.input, onBack, onUseInCalculator)
+        ToolId.QUADRATIC -> QuadraticTool(onBack)
+        ToolId.EXPAND -> ExpandTool(request.input, onBack, onUseInCalculator)
+        ToolId.FACTOR -> FactorTool(request.input, onBack, onUseInCalculator)
         ToolId.GCD_LCM -> GcdLcmTool(request.input, onBack, onUseInCalculator)
         ToolId.PRIME_FACTORS -> PrimeFactorsTool(request.input, onBack, onUseInCalculator)
     }

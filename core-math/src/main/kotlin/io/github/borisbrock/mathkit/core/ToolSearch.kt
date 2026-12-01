@@ -2,6 +2,10 @@ package io.github.borisbrock.mathkit.core
 
 /** Every tool in the Tools tab. The app holds their names and icons. */
 enum class ToolId {
+    EQUATION_SOLVER,
+    QUADRATIC,
+    EXPAND,
+    FACTOR,
     GCD_LCM,
     PRIME_FACTORS,
 }

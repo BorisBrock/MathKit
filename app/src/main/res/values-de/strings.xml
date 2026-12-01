@@ -38,6 +38,8 @@
     <string name="lens_bases">Binär/Hex</string>
     <string name="lens_divisors">Teiler</string>
     <string name="lens_open_tool">%1$s öffnen</string>
+    <string name="lens_expand">Ausmultiplizieren</string>
+    <string name="lens_factor">Faktorisieren</string>
 
     <!-- Key descriptions for screen readers -->
     <string name="key_clear">Löschen</string>
@@ -75,7 +77,7 @@
     <string name="action_use_in_calculator">In den Rechner</string>
 
     <!-- Tools tab -->
-    <string name="tools_search">Werkzeuge suchen, z. B. ggT oder Primzahl</string>
+    <string name="tools_search">Werkzeuge suchen, z. B. ggT oder pq-Formel</string>
     <string name="tools_search_clear">Suche löschen</string>
     <string name="tools_no_match">Kein Werkzeug passt zu „%1$s“.</string>
     <string name="tool_steps">Rechenweg</string>
@@ -86,6 +88,21 @@
     <string name="category_numbers">Zahlen</string>
     <string name="category_units">Einheiten</string>
     <string name="category_graphs">Graphen</string>
+
+    <string name="tool_expression_input">Term in x</string>
+    <string name="tool_equation_title">Gleichungslöser</string>
+    <string name="tool_equation_subtitle">Lineare, quadratische und Polynomgleichungen sowie lineare Gleichungssysteme</string>
+    <string name="tool_equation_keywords">lösen,gleichung,gleichung lösen,nullstellen,nach x auflösen,polynomgleichung,kubische gleichung,gleichungssystem,lgs</string>
+    <string name="tool_equation_input">Gleichung in x, oder ein System mit ;</string>
+    <string name="tool_quadratic_title">Quadratische Gleichung</string>
+    <string name="tool_quadratic_subtitle">Lösungen, Scheitelpunkt und Scheitelpunktform von ax² + bx + c</string>
+    <string name="tool_quadratic_keywords">pq-formel,pq formel,abc-formel,mitternachtsformel,diskriminante,parabel,scheitelpunkt,scheitelpunktform,quadratische ergänzung</string>
+    <string name="tool_expand_title">Ausmultiplizieren</string>
+    <string name="tool_expand_subtitle">Klammern auflösen und zusammenfassen</string>
+    <string name="tool_expand_keywords">ausmultiplizieren,klammern auflösen,vereinfachen,zusammenfassen,binomische formeln,distributivgesetz,termumformung</string>
+    <string name="tool_factor_title">Faktorisieren</string>
+    <string name="tool_factor_subtitle">Ein Polynom als Produkt schreiben</string>
+    <string name="tool_factor_keywords">faktorisieren,ausklammern,zerlegen,linearfaktoren,linearfaktorzerlegung,produktform</string>
 
     <string name="tool_gcd_title">ggT und kgV</string>
     <string name="tool_gcd_subtitle">Größter gemeinsamer Teiler und kleinstes gemeinsames Vielfaches</string>

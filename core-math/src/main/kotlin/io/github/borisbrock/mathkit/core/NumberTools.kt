@@ -7,6 +7,8 @@ data class ToolResult(
     /** Label and value, the most important first. */
     val answers: List<Pair<String, String>>,
     val steps: List<Step> = emptyList(),
+    /** What "To calculator" types into the calculator, or null when the answer is not a value. */
+    val calculatorText: String? = null,
 )
 
 /** Greatest common divisor, least common multiple and prime factorisation, with steps. */
@@ -54,7 +56,11 @@ object NumberTools {
             )
             lcm = next
         }
-        return ToolResult(listOf(gcdName() to gcd.toString(), lcmName() to lcm.toString()), steps.filter { it.math.isNotEmpty() || many })
+        return ToolResult(
+            listOf(gcdName() to gcd.toString(), lcmName() to lcm.toString()),
+            steps.filter { it.math.isNotEmpty() || many },
+            calculatorText = gcd.toString(),
+        )
     }
 
     /** Euclid's algorithm, one division with remainder per step. */
@@ -98,7 +104,7 @@ object NumberTools {
             NumberTheory.divisors(n)?.let { add(tr("Number of divisors", "Anzahl der Teiler") to it.size.toString()) }
         }
         if (steps.isNotEmpty()) steps += Step(tr("Collect the primes", "Primzahlen zusammenfassen"), sign + NumberTheory.formatFactors(factors))
-        return ToolResult(answers, steps)
+        return ToolResult(answers, steps, calculatorText = n.toString())
     }
 
     private fun gcdName() = tr("GCD", "ggT")

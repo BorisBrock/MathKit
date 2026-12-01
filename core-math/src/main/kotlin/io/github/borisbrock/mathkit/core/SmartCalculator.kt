@@ -20,7 +20,7 @@ enum class InputKind {
  * with a [relatedTool] also offers to continue in that tool, see
  * [SmartCalculator.toolInput].
  */
-enum class LensId(val opensGraph: Boolean = false, val relatedTool: ToolId? = null) {
+enum class LensId(val opensGraph: Boolean = false) {
     STEPS,
     SOLVE_STEPS,
     GRAPH(opensGraph = true),
@@ -30,9 +30,21 @@ enum class LensId(val opensGraph: Boolean = false, val relatedTool: ToolId? = nu
     DECIMAL,
     FRACTION,
     MIXED,
-    PRIME_FACTORS(relatedTool = ToolId.PRIME_FACTORS),
+    PRIME_FACTORS,
     BASES,
     DIVISORS,
+    EXPAND,
+    FACTOR;
+
+    /** The tool that continues this lens with more detail, if there is one. */
+    fun relatedTool(kind: InputKind): ToolId? = when (this) {
+        PRIME_FACTORS -> ToolId.PRIME_FACTORS
+        SOLVE_STEPS -> ToolId.EQUATION_SOLVER.takeIf { kind == InputKind.EQUATION }
+        FIND_ROOT -> ToolId.EQUATION_SOLVER
+        EXPAND -> ToolId.EXPAND
+        FACTOR -> ToolId.FACTOR
+        else -> null
+    }
 }
 
 sealed interface LensContent {
@@ -175,8 +187,7 @@ class SmartCalculator(
         val solved = try {
             LinearSolver.solve(parsed.left, parsed.right, evaluator)
         } catch (e: NotLinearException) {
-            // No exact solver for this yet, but the graph shows where both sides meet.
-            return Analysis(input, InputKind.EQUATION, tr("No exact solver yet", "Noch kein exakter Löser"), null, null, listOf(LensId.GRAPH_BOTH), parsed, evaluator)
+            return polynomialEquation(input, parsed)
         }
         return when (val s = solved.solution) {
             is LinearSolution.Unique -> {
@@ -191,13 +202,34 @@ class SmartCalculator(
         }
     }
 
+    private fun polynomialEquation(input: String, parsed: ParsedInput.Equation): Analysis {
+        val isPolynomial = Algebra.polynomial(parsed.left, evaluator) != null && Algebra.polynomial(parsed.right, evaluator) != null
+        if (!isPolynomial) {
+            // No exact solver for this yet, but the graph shows where both sides meet.
+            return Analysis(input, InputKind.EQUATION, tr("No exact solver yet", "Noch kein exakter Löser"), null, null, listOf(LensId.GRAPH_BOTH), parsed, evaluator)
+        }
+        val solved = Algebra.solve(parsed.left, parsed.right, evaluator)
+        val roots = solved.roots
+        val single = roots.singleOrNull()?.exact?.let { Value.Exact(it) }
+        val decimals = if (roots.any { it.exact == null || !it.exact.isInteger }) {
+            roots.joinToString(", ") { "≈ " + NumberFormat.decimal(it.approx) }.let { if (roots.size == 1) "x $it" else it }
+        } else null
+        val lenses = listOfNotNull(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH, LensId.CHECK.takeIf { single != null })
+        return Analysis(input, InputKind.EQUATION, solved.answer(), decimals, single, lenses, parsed, evaluator)
+    }
+
     private fun expressionInX(input: String, parsed: ParsedInput.Expression): Analysis {
         val form = try {
             Linearizer(evaluator).linearize(parsed.expr)
         } catch (e: NotLinearException) {
-            // Anything else in x is a function to graph; factoring and roots come with the algebra tools.
+            // Anything else in x is a function to graph. Polynomials can also be expanded or factored.
             val text = "y = " + Printer.print(parsed.expr)
-            return Analysis(input, InputKind.FUNCTION, text, null, null, listOf(LensId.GRAPH), parsed, evaluator)
+            val poly = Algebra.polynomial(parsed.expr, evaluator)
+            val lenses = if (poly == null) listOf(LensId.GRAPH) else {
+                val expanded = poly.format() == Printer.print(parsed.expr)
+                listOf(LensId.GRAPH, if (expanded) LensId.FACTOR else LensId.EXPAND, LensId.FIND_ROOT)
+            }
+            return Analysis(input, InputKind.FUNCTION, text, null, null, lenses, parsed, evaluator)
         }
         val lenses = if (form.hasX) listOf(LensId.GRAPH, LensId.FIND_ROOT) else listOf(LensId.GRAPH)
         return Analysis(input, InputKind.EXPRESSION_IN_X, form.format(), null, null, lenses, parsed, evaluator)
@@ -240,9 +272,12 @@ class SmartCalculator(
         }
     }
 
-    /** What a lens's related tool starts with: the answer, as the tool expects it. */
-    fun toolInput(analysis: Analysis): String =
-        analysis.value?.let { NumberFormat.exact(it).replace('−', '-') } ?: analysis.input
+    /** What the tool a lens links to starts with, see [LensId.relatedTool]. */
+    fun toolInput(analysis: Analysis, lens: LensId): String = when (lens) {
+        LensId.PRIME_FACTORS -> analysis.value?.let { NumberFormat.exact(it).replace('−', '-') } ?: analysis.input
+        LensId.FIND_ROOT -> analysis.input + " = 0"
+        else -> analysis.input
+    }
 
     /** Computes what a lens shows. Lenses are computed lazily, only when tapped. */
     fun lens(analysis: Analysis, id: LensId): LensContent = try {
@@ -262,14 +297,15 @@ class SmartCalculator(
                 is ParsedInput.System -> LensContent.Steps(solveSystem(p).steps)
                 else -> {
                     val eq = p as ParsedInput.Equation
-                    LensContent.Steps(LinearSolver.solve(eq.left, eq.right, ev).steps)
+                    LensContent.Steps(solveSteps(eq.left, eq.right, ev))
                 }
             }
             LensId.FIND_ROOT -> {
                 val expr = (a.parsed as ParsedInput.Expression).expr
-                val solved = LinearSolver.solve(expr, Expr.Num(Rational.ZERO), ev)
-                LensContent.Steps(solved.steps)
+                LensContent.Steps(solveSteps(expr, Expr.Num(Rational.ZERO), ev))
             }
+            LensId.EXPAND -> LensContent.Steps(Algebra.expand((a.parsed as ParsedInput.Expression).expr, ev).second)
+            LensId.FACTOR -> LensContent.Steps(Algebra.factor((a.parsed as ParsedInput.Expression).expr, ev).second)
             LensId.CHECK -> if (a.parsed is ParsedInput.System) checkSystem(a.parsed) else {
                 val eq = a.parsed as ParsedInput.Equation
                 val x = requireNotNull(v)
@@ -308,6 +344,13 @@ class SmartCalculator(
                 LensContent.Facts(listOf(tr("Count", "Anzahl") to divs.size.toString(), tr("Divisors", "Teiler") to shown))
             }
         }
+    }
+
+    /** Linear equations get the classic steps, polynomial ones the algebra steps. */
+    private fun solveSteps(left: Expr, right: Expr, ev: Evaluator): List<Step> = try {
+        LinearSolver.solve(left, right, ev).steps
+    } catch (e: NotLinearException) {
+        Algebra.solve(left, right, ev).steps
     }
 
     private fun checkSystem(p: ParsedInput.System): LensContent {

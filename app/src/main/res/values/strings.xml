@@ -40,6 +40,8 @@
     <string name="lens_bases">Binary/hex</string>
     <string name="lens_divisors">Divisors</string>
     <string name="lens_open_tool">Open %1$s</string>
+    <string name="lens_expand">Expand</string>
+    <string name="lens_factor">Factor</string>
 
     <!-- Key descriptions for screen readers -->
     <string name="key_clear">Clear</string>
@@ -77,7 +79,7 @@
     <string name="action_use_in_calculator">To calculator</string>
 
     <!-- Tools tab -->
-    <string name="tools_search">Search tools, e.g. GCD or primes</string>
+    <string name="tools_search">Search tools, e.g. GCD or quadratic</string>
     <string name="tools_search_clear">Clear search</string>
     <string name="tools_no_match">No tool matches “%1$s”.</string>
     <string name="tool_steps">Steps</string>
@@ -88,6 +90,21 @@
     <string name="category_numbers">Numbers</string>
     <string name="category_units">Units</string>
     <string name="category_graphs">Graphs</string>
+
+    <string name="tool_expression_input">Expression in x</string>
+    <string name="tool_equation_title">Equation solver</string>
+    <string name="tool_equation_subtitle">Linear, quadratic and polynomial equations, and linear systems</string>
+    <string name="tool_equation_keywords">solve,equation,solver,roots,zeros,find x,polynomial equation,cubic,linear system,system of equations,simultaneous equations</string>
+    <string name="tool_equation_input">Equation in x, or a system with ;</string>
+    <string name="tool_quadratic_title">Quadratic equation</string>
+    <string name="tool_quadratic_subtitle">Solutions, vertex and vertex form of ax² + bx + c</string>
+    <string name="tool_quadratic_keywords">quadratic formula,abc formula,pq formula,discriminant,parabola,vertex,vertex form,completing the square,x squared</string>
+    <string name="tool_expand_title">Expand</string>
+    <string name="tool_expand_subtitle">Multiply out brackets and collect like terms</string>
+    <string name="tool_expand_keywords">expand,multiply out,simplify,collect like terms,binomial,brackets,distribute,FOIL</string>
+    <string name="tool_factor_title">Factor</string>
+    <string name="tool_factor_subtitle">Write a polynomial as a product</string>
+    <string name="tool_factor_keywords">factor,factorise,factorize,factorization,factorisation,common factor,roots,linear factors</string>
 
     <string name="tool_gcd_title">GCD and LCM</string>
     <string name="tool_gcd_subtitle">Greatest common divisor and least common multiple</string>

@@ -33,4 +33,6 @@ val LensId.labelRes: Int
         LensId.PRIME_FACTORS -> R.string.lens_prime_factors
         LensId.BASES -> R.string.lens_bases
         LensId.DIVISORS -> R.string.lens_divisors
+        LensId.EXPAND -> R.string.lens_expand
+        LensId.FACTOR -> R.string.lens_factor
     }
