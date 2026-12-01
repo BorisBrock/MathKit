@@ -74,6 +74,9 @@ private fun ToolContent(request: ToolRequest, onBack: () -> Unit, onUseInCalcula
         ToolId.RIGHT_TRIANGLE -> FigureTool(FigureKind.RIGHT_TRIANGLE, R.string.tool_right_triangle_title, onBack)
         ToolId.CIRCLE -> FigureTool(FigureKind.CIRCLE, R.string.tool_circle_title, onBack)
         ToolId.RECTANGLE -> FigureTool(FigureKind.RECTANGLE, R.string.tool_rectangle_title, onBack)
+        ToolId.DERIVATIVE -> DerivativeTool(request.input, onBack, onUseInCalculator)
+        ToolId.INTEGRAL -> IntegralTool(request.input, onBack, onUseInCalculator)
+        ToolId.LIMIT -> LimitTool(request.input, onBack, onUseInCalculator)
         ToolId.GCD_LCM -> GcdLcmTool(request.input, onBack, onUseInCalculator)
         ToolId.PRIME_FACTORS -> PrimeFactorsTool(request.input, onBack, onUseInCalculator)
     }

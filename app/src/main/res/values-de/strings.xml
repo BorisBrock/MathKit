@@ -40,6 +40,8 @@
     <string name="lens_open_tool">%1$s öffnen</string>
     <string name="lens_expand">Ausmultiplizieren</string>
     <string name="lens_factor">Faktorisieren</string>
+    <string name="lens_derivative">Ableitung</string>
+    <string name="lens_integral">Integral</string>
 
     <!-- Key descriptions for screen readers -->
     <string name="key_clear">Löschen</string>
@@ -132,6 +134,20 @@
     <string name="geo_diameter">Durchmesser</string>
     <string name="geo_circumference">Umfang</string>
     <string name="geo_diagonal">Diagonale</string>
+
+    <string name="tool_function_input">Funktion von x</string>
+    <string name="tool_derivative_title">Ableitung</string>
+    <string name="tool_derivative_subtitle">Erste und zweite Ableitung, mit den verwendeten Regeln</string>
+    <string name="tool_derivative_keywords">ableitung,ableiten,differenzieren,steigung,änderungsrate,produktregel,quotientenregel,kettenregel,potenzregel,f strich</string>
+    <string name="tool_integral_title">Integral</string>
+    <string name="tool_integral_subtitle">Stammfunktion und Fläche zwischen Grenzen</string>
+    <string name="tool_integral_keywords">integral,integrieren,stammfunktion,aufleiten,fläche unter der kurve,bestimmtes integral,unbestimmtes integral,flächeninhalt</string>
+    <string name="tool_integral_from">Von</string>
+    <string name="tool_integral_to">Bis</string>
+    <string name="tool_limit_title">Grenzwert</string>
+    <string name="tool_limit_subtitle">Wohin eine Funktion geht, auch bei ∞</string>
+    <string name="tool_limit_keywords">grenzwert,limes,lim,unendlich,asymptote,0/0,l hospital,annähern</string>
+    <string name="tool_limit_target">x geht gegen</string>
 
     <string name="tool_gcd_title">ggT und kgV</string>
     <string name="tool_gcd_subtitle">Größter gemeinsamer Teiler und kleinstes gemeinsames Vielfaches</string>

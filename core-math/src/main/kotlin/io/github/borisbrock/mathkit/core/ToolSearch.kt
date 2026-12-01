@@ -10,6 +10,9 @@ enum class ToolId {
     RIGHT_TRIANGLE,
     CIRCLE,
     RECTANGLE,
+    DERIVATIVE,
+    INTEGRAL,
+    LIMIT,
     GCD_LCM,
     PRIME_FACTORS,
 }
