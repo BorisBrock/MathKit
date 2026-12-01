@@ -1,4 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MathKit</string>
+    <string name="app_name" translatable="false">MathKit</string>
+
+    <!-- Tabs -->
+    <string name="tab_calculate">Calculate</string>
+    <string name="tab_graph">Graph</string>
+    <string name="tab_tools">Tools</string>
+    <string name="tab_notebook">Notebook</string>
+
+    <!-- Calculate tab -->
+    <string name="angle_degrees">DEG</string>
+    <string name="angle_radians">RAD</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_store">Store</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="store_title">Store in</string>
+    <string name="store_hint">Use the letter in any input, for example 2a + 1. Highlighted letters already hold a value.</string>
+
+    <!-- What the smart input recognised -->
+    <string name="kind_integer">Whole number</string>
+    <string name="kind_fraction">Fraction</string>
+    <string name="kind_number">Calculation</string>
+    <string name="kind_equation">Equation in x</string>
+    <string name="kind_system">System of equations</string>
+    <string name="kind_expression">Expression in x</string>
+    <string name="kind_function">Function of x</string>
+
+    <!-- Lens chips -->
+    <string name="lens_steps">Show steps</string>
+    <string name="lens_solve_steps">Solve with steps</string>
+    <string name="lens_graph">Graph</string>
+    <string name="lens_graph_both">Graph both sides</string>
+    <string name="lens_check">Check</string>
+    <string name="lens_find_root">Find root</string>
+    <string name="lens_decimal">As decimal</string>
+    <string name="lens_fraction">As fraction</string>
+    <string name="lens_mixed">Mixed number</string>
+    <string name="lens_prime_factors">Prime factors</string>
+    <string name="lens_bases">Binary/hex</string>
+    <string name="lens_divisors">Divisors</string>
+
+    <!-- Key descriptions for screen readers -->
+    <string name="key_clear">Clear</string>
+    <string name="key_delete">Delete</string>
+    <string name="key_calculate">Calculate</string>
+    <string name="key_divide">divide</string>
+    <string name="key_times">times</string>
+    <string name="key_minus">minus</string>
+    <string name="key_plus">plus</string>
+    <string name="key_fraction_bar">fraction bar</string>
+    <string name="key_equals">equals sign</string>
+    <string name="key_power">power</string>
+    <string name="key_ans">previous answer</string>
+    <string name="key_pi">pi</string>
+    <string name="key_sqrt">square root</string>
+    <string name="key_squared">squared</string>
+    <string name="key_factorial">factorial</string>
+    <string name="key_percent">percent</string>
+    <string name="key_abs">absolute value</string>
+    <string name="key_reciprocal">reciprocal</string>
+    <string name="key_cursor_left">cursor left</string>
+    <string name="key_cursor_right">cursor right</string>
+    <string name="key_next_equation">next equation</string>
+
+    <!-- Graph tab -->
+    <string name="graph_radians">Radians</string>
+    <string name="graph_reset_view">Reset view</string>
+    <string name="graph_add_label">Add a function</string>
+    <string name="graph_add">Add function</string>
+    <string name="graph_remove">Remove</string>
+    <string name="graph_too_many">Up to %1$d functions at once. Remove one first.</string>
+
+    <!-- Tools tab -->
+    <string name="tools_coming_soon">Searchable tools for algebra, geometry, calculus, units and more arrive in phase 2.</string>
+
+    <!-- Notebook tab -->
+    <string name="notebook_history">History</string>
+    <string name="notebook_variables">Variables</string>
+    <string name="notebook_variables_count">Variables (%1$d)</string>
+    <string name="notebook_clear">Clear</string>
+    <string name="notebook_history_empty">Your calculations appear here and are kept on this device. Tap one to use it again.</string>
+    <string name="notebook_variables_empty">No variables yet. Tap Store under any result to keep its value in a letter such as a, then use it in any input: 2a + 1.</string>
+    <string name="notebook_variables_hint">Tap a variable to type it into the calculator.</string>
+    <string name="notebook_today">Today</string>
+    <string name="notebook_yesterday">Yesterday</string>
+    <string name="notebook_delete_variable">Delete %1$s</string>
 </resources>

@@ -62,7 +62,7 @@ class Linearizer(private val evaluator: Evaluator, private val variable: String 
                 Op.DIV -> {
                     if (e.right.uses(variable)) throw NotLinearException()
                     val d = evaluator.eval(e.right)
-                    if (d.isZero) throw MathError("Division by zero")
+                    if (d.isZero) throw MathError(divisionByZero())
                     linearize(e.left).scale(Value.of(1) / d)
                 }
                 Op.POW -> {
@@ -100,12 +100,12 @@ object LinearSolver {
         val r = lin.linearize(right)
         val steps = mutableListOf<Step>()
         val original = Printer.print(left) + " = " + Printer.print(right)
-        steps += Step("Start with the equation", original)
+        steps += Step(tr("Start with the equation", "Ausgangsgleichung"), original)
 
         var cur = l to r
         fun show() = cur.first.format() + " = " + cur.second.format()
 
-        if (show() != original) steps += Step("Simplify both sides", show())
+        if (show() != original) steps += Step(tr("Simplify both sides", "Beide Seiten vereinfachen"), show())
 
         // 1. Collect the x terms on the left.
         if (r.hasX) {
@@ -123,18 +123,18 @@ object LinearSolver {
         val b = cur.second.b
         if (a.isZero) {
             return if (b.isZero) {
-                steps += Step("Both sides are always equal, so every x is a solution", "0 = 0")
+                steps += Step(tr("Both sides are always equal, so every x is a solution", "Beide Seiten sind immer gleich, also ist jedes x eine Lösung"), "0 = 0")
                 SolvedEquation(LinearSolution.All, steps)
             } else {
-                steps += Step("This is never true, so there is no solution", "0 = " + NumberFormat.exact(b))
+                steps += Step(tr("This is never true, so there is no solution", "Das ist nie wahr, also gibt es keine Lösung"), "0 = " + NumberFormat.exact(b))
                 SolvedEquation(LinearSolution.None, steps)
             }
         }
         // 3. Divide by the coefficient of x.
         val x = b / a
         if (a != Value.of(1)) {
-            val text = if (a == Value.of(-1)) "Multiply both sides by −1"
-            else "Divide both sides by ${NumberFormat.exact(a)}"
+            val text = if (a == Value.of(-1)) tr("Multiply both sides by −1", "Beide Seiten mit −1 multiplizieren")
+            else tr("Divide both sides by ${NumberFormat.exact(a)}", "Beide Seiten durch ${NumberFormat.exact(a)} teilen")
             steps += Step(text, "x = " + NumberFormat.exact(x))
         }
         return SolvedEquation(LinearSolution.Unique(x), steps)
@@ -144,6 +144,6 @@ object LinearSolver {
         val negative = v.toDouble() < 0
         val magnitude = if (negative) -v else v
         val term = if (isX) LinearForm.coefficient(magnitude) + "x" else NumberFormat.exact(magnitude)
-        return if (negative) "Add $term to both sides" else "Subtract $term from both sides"
+        return if (negative) tr("Add $term to both sides", "Auf beiden Seiten $term addieren") else tr("Subtract $term from both sides", "Auf beiden Seiten $term subtrahieren")
     }
 }

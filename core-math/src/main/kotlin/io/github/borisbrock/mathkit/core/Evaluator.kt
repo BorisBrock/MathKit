@@ -20,7 +20,7 @@ class Evaluator(
         is Expr.Num -> Value.Exact(e.value)
         is Expr.Const -> Value.Approx(if (e.name == "pi") Math.PI else Math.E)
         is Expr.Var -> variables[e.name] ?: throw MathError(
-            if (e.name == "ans") "No previous answer yet" else "Unknown variable ${e.name}"
+            if (e.name == "ans") tr("No previous answer yet", "Noch kein vorheriges Ergebnis") else tr("Unknown variable ${e.name}", "Unbekannte Variable ${e.name}")
         )
         is Expr.Neg -> -eval(e.arg)
         is Expr.Bin -> {
@@ -41,10 +41,10 @@ class Evaluator(
 
     private fun power(base: Value, exp: Value): Value {
         if (base.toDouble() < 0 && exp is Value.Approx) {
-            throw MathError("Powers of negative numbers need an exact exponent")
+            throw MathError(tr("Powers of negative numbers need an exact exponent", "Potenzen negativer Zahlen brauchen einen exakten Exponenten"))
         }
         if (base is Value.Exact && exp is Value.Exact && base.r.signum < 0 && !exp.r.isInteger && exp.r.den.testBit(0).not()) {
-            throw MathError("Even roots of negative numbers are not real")
+            throw MathError(tr("Even roots of negative numbers are not real", "Gerade Wurzeln negativer Zahlen sind nicht reell"))
         }
         return base.pow(exp)
     }
@@ -54,7 +54,7 @@ class Evaluator(
         Fn.COS -> trig(x) { Math.cos(it) }
         Fn.TAN -> {
             if (angleUnit == AngleUnit.DEGREES && x is Value.Exact && isOddMultipleOf90(x.r)) {
-                throw MathError("tan is not defined here")
+                throw MathError(tr("tan is not defined here", "tan ist hier nicht definiert"))
             }
             trig(x) { Math.tan(it) }
         }
@@ -62,7 +62,7 @@ class Evaluator(
         Fn.ACOS -> inverseTrig(x) { Math.acos(it) }
         Fn.ATAN -> inverseTrig(x) { Math.atan(it) }
         Fn.SQRT -> {
-            if (x.toDouble() < 0) throw MathError("Square roots of negative numbers are not real")
+            if (x.toDouble() < 0) throw MathError(tr("Square roots of negative numbers are not real", "Wurzeln negativer Zahlen sind nicht reell"))
             if (x is Value.Exact) Value.exactRoot(x.r, 2)?.let { Value.Exact(it) } ?: Value.approx(Math.sqrt(x.d()))
             else Value.approx(Math.sqrt(x.d()))
         }
@@ -83,7 +83,7 @@ class Evaluator(
     private fun Value.d() = toDouble()
 
     private fun positiveOnly(x: Value, name: String) {
-        if (x.toDouble() <= 0) throw MathError("$name is only defined for positive numbers")
+        if (x.toDouble() <= 0) throw MathError(tr("$name is only defined for positive numbers", "$name ist nur für positive Zahlen definiert"))
     }
 
     private fun exactLog10(x: Value): Value? {
@@ -106,7 +106,7 @@ class Evaluator(
 
     private fun inverseTrig(x: Value, f: (Double) -> Double): Value {
         val r = f(x.toDouble())
-        if (r.isNaN()) throw MathError("Input must be between −1 and 1")
+        if (r.isNaN()) throw MathError(tr("Input must be between −1 and 1", "Die Eingabe muss zwischen −1 und 1 liegen"))
         val out = if (angleUnit == AngleUnit.DEGREES) Math.toDegrees(r) else r
         // asin(0.5) in degrees should read exactly 30.
         val rounded = Math.rint(out)
@@ -136,9 +136,9 @@ class Evaluator(
 
     private fun factorial(x: Value): Value {
         if (x !is Value.Exact || !x.r.isInteger || x.r.signum < 0) {
-            throw MathError("Factorial needs a whole number ≥ 0")
+            throw MathError(tr("Factorial needs a whole number ≥ 0", "Die Fakultät braucht eine ganze Zahl ≥ 0"))
         }
-        if (x.r.num > BigInteger.valueOf(MAX_FACTORIAL)) throw MathError("Number is too large for factorial")
+        if (x.r.num > BigInteger.valueOf(MAX_FACTORIAL)) throw MathError(tr("Number is too large for factorial", "Die Zahl ist zu groß für die Fakultät"))
         var acc = BigInteger.ONE
         for (i in 2..x.r.num.toInt()) acc *= BigInteger.valueOf(i.toLong())
         return Value.Exact(Rational.of(acc))

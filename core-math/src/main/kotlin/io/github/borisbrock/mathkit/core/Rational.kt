@@ -18,7 +18,7 @@ class Rational private constructor(val num: BigInteger, val den: BigInteger) : C
     operator fun minus(o: Rational) = of(num * o.den - o.num * den, den * o.den)
     operator fun times(o: Rational) = of(num * o.num, den * o.den)
     operator fun div(o: Rational): Rational {
-        if (o.isZero) throw MathError("Division by zero")
+        if (o.isZero) throw MathError(divisionByZero())
         return of(num * o.den, den * o.num)
     }
     operator fun unaryMinus() = Rational(num.negate(), den)
@@ -59,7 +59,7 @@ class Rational private constructor(val num: BigInteger, val den: BigInteger) : C
         val ONE = Rational(BigInteger.ONE, BigInteger.ONE)
 
         fun of(n: BigInteger, d: BigInteger = BigInteger.ONE): Rational {
-            if (d.signum() == 0) throw MathError("Division by zero")
+            if (d.signum() == 0) throw MathError(divisionByZero())
             val g = n.gcd(d)
             var nn = n / g
             var dd = d / g

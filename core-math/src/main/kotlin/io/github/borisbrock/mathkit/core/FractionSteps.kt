@@ -22,7 +22,7 @@ object FractionSteps {
 
     fun explain(e: Expr): List<Step> {
         require(canExplain(e))
-        val steps = mutableListOf(Step("Start with", Printer.print(e)))
+        val steps = mutableListOf(Step(tr("Start with", "Ausgangsterm"), Printer.print(e)))
         var cur = e
         while (true) {
             val reduced = reduceOnce(cur) ?: break
@@ -33,7 +33,7 @@ object FractionSteps {
         val (n, d) = parts(cur)
         val g = n.gcd(d)
         if (g > BigInteger.ONE && d != BigInteger.ONE) {
-            steps += Step("Cancel by $g", Printer.print(frac(n / g, d / g)))
+            steps += Step(tr("Cancel by $g", "Mit $g kürzen"), Printer.print(frac(n / g, d / g)))
         }
         return steps
     }
@@ -105,28 +105,28 @@ object FractionSteps {
         val out = mutableListOf<Pair<String, Expr>>()
         when (e.op) {
             Op.ADD, Op.SUB -> {
-                val word = if (e.op == Op.ADD) "Add" else "Subtract"
+                val adding = e.op == Op.ADD
                 if (b == BigInteger.ONE && d == BigInteger.ONE) {
                     val n = if (e.op == Op.ADD) a + c else a - c
-                    out += "$word the whole numbers" to frac(n, BigInteger.ONE)
+                    out += (if (adding) tr("Add the whole numbers", "Die ganzen Zahlen addieren") else tr("Subtract the whole numbers", "Die ganzen Zahlen subtrahieren")) to frac(n, BigInteger.ONE)
                     return out
                 }
                 val lcd = b / b.gcd(d) * d
                 val a2 = a * (lcd / b)
                 val c2 = c * (lcd / d)
                 if (b != d) {
-                    out += "Rewrite both fractions with the common denominator $lcd" to
+                    out += tr("Rewrite both fractions with the common denominator $lcd", "Beide Brüche auf den Hauptnenner $lcd erweitern") to
                         Expr.Bin(e.op, frac(a2, lcd), frac(c2, lcd))
                 }
                 val n = if (e.op == Op.ADD) a2 + c2 else a2 - c2
-                out += "$word the numerators and keep the denominator" to frac(n, lcd)
+                out += (if (adding) tr("Add the numerators and keep the denominator", "Zähler addieren, Nenner beibehalten") else tr("Subtract the numerators and keep the denominator", "Zähler subtrahieren, Nenner beibehalten")) to frac(n, lcd)
                 cancel(n, lcd)?.let { out += it }
             }
             Op.MUL -> multiply(a, b, c, d, out)
             Op.DIV -> {
-                if (c.signum() == 0) throw MathError("Division by zero")
+                if (c.signum() == 0) throw MathError(divisionByZero())
                 val (rn, rd) = if (c.signum() < 0) d.negate() to c.negate() else d to c
-                out += "Dividing is multiplying by the reciprocal" to
+                out += tr("Dividing is multiplying by the reciprocal", "Dividieren heißt mit dem Kehrwert multiplizieren") to
                     Expr.Bin(Op.MUL, frac(a, b), frac(rn, rd))
                 multiply(a, b, rn, rd, out)
             }
@@ -138,8 +138,8 @@ object FractionSteps {
     private fun multiply(a: BigInteger, b: BigInteger, c: BigInteger, d: BigInteger, out: MutableList<Pair<String, Expr>>) {
         val n = a * c
         val den = b * d
-        val why = if (b == BigInteger.ONE && d == BigInteger.ONE) "Multiply"
-        else "Multiply the numerators and the denominators"
+        val why = if (b == BigInteger.ONE && d == BigInteger.ONE) tr("Multiply", "Multiplizieren")
+        else tr("Multiply the numerators and the denominators", "Zähler mal Zähler, Nenner mal Nenner")
         out += why to frac(n, den)
         cancel(n, den)?.let { out += it }
     }
@@ -148,7 +148,7 @@ object FractionSteps {
         if (d == BigInteger.ONE) return null
         val g = n.gcd(d)
         if (g == BigInteger.ONE) return null
-        if (n.signum() == 0) return "The numerator is 0, so the result is 0" to frac(BigInteger.ZERO, BigInteger.ONE)
-        return "Cancel by $g" to frac(n / g, d / g)
+        if (n.signum() == 0) return tr("The numerator is 0, so the result is 0", "Der Zähler ist 0, also ist das Ergebnis 0") to frac(BigInteger.ZERO, BigInteger.ONE)
+        return tr("Cancel by $g", "Mit $g kürzen") to frac(n / g, d / g)
     }
 }

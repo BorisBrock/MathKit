@@ -54,9 +54,9 @@ object NumberTheory {
         val sign = if (n.signum() < 0) "−" else ""
         val m = n.abs()
         return listOf(
-            "Binary" to sign + m.toString(2).chunkedFromRight(4),
-            "Octal" to sign + m.toString(8),
-            "Hexadecimal" to sign + m.toString(16).uppercase(),
+            tr("Binary", "Binär") to sign + m.toString(2).chunkedFromRight(4),
+            tr("Octal", "Oktal") to sign + m.toString(8),
+            tr("Hexadecimal", "Hexadezimal") to sign + m.toString(16).uppercase(),
         )
     }
 

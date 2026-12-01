@@ -34,7 +34,7 @@ sealed interface Value {
         if (this is Exact && o is Exact) Exact(r * o.r) else approx(toDouble() * o.toDouble())
 
     operator fun div(o: Value): Value {
-        if (o.isZero) throw MathError("Division by zero")
+        if (o.isZero) throw MathError(divisionByZero())
         return if (this is Exact && o is Exact) Exact(r / o.r) else approx(toDouble() / o.toDouble())
     }
 
@@ -45,7 +45,7 @@ sealed interface Value {
 
     fun pow(o: Value): Value {
         if (this is Exact && o is Exact) exactPow(r, o.r)?.let { return Exact(it) }
-        if (isZero && o.toDouble() < 0) throw MathError("Division by zero")
+        if (isZero && o.toDouble() < 0) throw MathError(divisionByZero())
         return approx(Math.pow(toDouble(), o.toDouble()))
     }
 
@@ -54,8 +54,8 @@ sealed interface Value {
 
         /** Wraps a double, turning NaN and infinity into user-facing errors. */
         fun approx(d: Double): Value {
-            if (d.isNaN()) throw MathError("Not defined for this input")
-            if (d.isInfinite()) throw MathError("Result is too large")
+            if (d.isNaN()) throw MathError(tr("Not defined for this input", "Für diese Eingabe nicht definiert"))
+            if (d.isInfinite()) throw MathError(tr("Result is too large", "Das Ergebnis ist zu groß"))
             return Approx(if (d == -0.0) 0.0 else d)
         }
 
@@ -66,7 +66,7 @@ sealed interface Value {
             if (exp.isInteger) {
                 val e = exp.num
                 if (e.abs() > BigInteger.valueOf(MAX_EXACT_EXPONENT.toLong())) return null
-                if (base.isZero && e.signum() < 0) throw MathError("Division by zero")
+                if (base.isZero && e.signum() < 0) throw MathError(divisionByZero())
                 return base.pow(e.toInt())
             }
             if (exp.den > BigInteger.valueOf(64) || exp.num.abs() > BigInteger.valueOf(MAX_EXACT_EXPONENT.toLong())) return null

@@ -19,34 +19,34 @@ object Parser {
         if (parts.size <= 1) return parseSingle(parts.firstOrNull() ?: "")
         val equations = parts.mapIndexed { i, part ->
             parseSingle(part) as? ParsedInput.Equation
-                ?: throw MathError("Part ${i + 1} is not an equation. Separate equations with ;")
+                ?: throw MathError(tr("Part ${i + 1} is not an equation. Separate equations with ;", "Teil ${i + 1} ist keine Gleichung. Gleichungen mit ; trennen"))
         }
         return ParsedInput.System(equations)
     }
 
     private fun parseSingle(input: String): ParsedInput {
         val tokens = Lexer(input).tokenize()
-        if (tokens.size == 1) throw MathError("Empty input")
+        if (tokens.size == 1) throw MathError(tr("Empty input", "Leere Eingabe"))
         val p = TokenParser(tokens)
         val left = p.expression()
         val result = if (p.peek().type == T.EQUALS) {
             p.next()
-            if (p.peek().type == T.END) throw MathError("Missing right side of the equation")
+            if (p.peek().type == T.END) throw MathError(tr("Missing right side of the equation", "Die rechte Seite der Gleichung fehlt"))
             val right = p.expression()
             ParsedInput.Equation(left, right)
         } else {
             ParsedInput.Expression(left)
         }
         val rest = p.peek()
-        if (rest.type == T.EQUALS) throw MathError("Only one = sign is allowed")
-        if (rest.type == T.RPAREN) throw MathError("Unmatched )")
-        if (rest.type != T.END) throw MathError("Unexpected '${rest.text}'")
+        if (rest.type == T.EQUALS) throw MathError(tr("Only one = sign is allowed", "Nur ein =-Zeichen ist erlaubt"))
+        if (rest.type == T.RPAREN) throw MathError(tr("Unmatched )", "Überzählige )"))
+        if (rest.type != T.END) throw MathError(tr("Unexpected '${rest.text}'", "Unerwartetes '${rest.text}'"))
         return result
     }
 
     fun parseExpression(input: String): Expr = when (val p = parse(input)) {
         is ParsedInput.Expression -> p.expr
-        is ParsedInput.Equation, is ParsedInput.System -> throw MathError("Expected an expression, not an equation")
+        is ParsedInput.Equation, is ParsedInput.System -> throw MathError(tr("Expected an expression, not an equation", "Erwartet wird ein Term, keine Gleichung"))
     }
 }
 
@@ -75,7 +75,7 @@ internal class Lexer(private val s: String) {
                     if (text.endsWith(".")) text = text.dropLast(1)
                     out += Token(T.NUMBER, text)
                 }
-                c == '.' -> throw MathError("Misplaced decimal point")
+                c == '.' -> throw MathError(tr("Misplaced decimal point", "Dezimalpunkt an falscher Stelle"))
                 c.isLetter() && c != 'π' -> {
                     val match = names.firstOrNull { s.startsWith(it, i, ignoreCase = true) }
                     if (match != null) {
@@ -107,7 +107,7 @@ internal class Lexer(private val s: String) {
                         'π' -> Token(T.NAME, "pi")
                         '√' -> Token(T.NAME, "sqrt")
                         '∛' -> Token(T.NAME, "cbrt")
-                        else -> throw MathError("Unknown symbol '$c'")
+                        else -> throw MathError(tr("Unknown symbol '$c'", "Unbekanntes Zeichen '$c'"))
                     }
                     i++
                 }
@@ -161,7 +161,7 @@ private class TokenParser(private val tokens: List<Token>) {
         val base = postfix()
         if (peek().type == T.POWER) {
             next()
-            if (peek().type == T.END) throw MathError("Missing exponent")
+            if (peek().type == T.END) throw MathError(tr("Missing exponent", "Der Exponent fehlt"))
             return Expr.Bin(Op.POW, base, unary())
         }
         return base
@@ -184,9 +184,9 @@ private class TokenParser(private val tokens: List<Token>) {
             T.NUMBER -> fractionOrNumber(t)
             T.LPAREN -> parenthesized()
             T.NAME -> name(t.text)
-            T.END -> throw MathError("Incomplete input")
-            T.RPAREN -> throw MathError("Empty parentheses")
-            else -> throw MathError("Unexpected '${t.text}'")
+            T.END -> throw MathError(tr("Incomplete input", "Unvollständige Eingabe"))
+            T.RPAREN -> throw MathError(tr("Empty parentheses", "Leere Klammern"))
+            else -> throw MathError(tr("Unexpected '${t.text}'", "Unerwartetes '${t.text}'"))
         }
     }
 
@@ -214,12 +214,12 @@ private class TokenParser(private val tokens: List<Token>) {
     private fun isInteger(t: Token) = !t.text.contains('.')
 
     private fun parenthesized(): Expr {
-        if (peek().type == T.RPAREN) throw MathError("Empty parentheses")
+        if (peek().type == T.RPAREN) throw MathError(tr("Empty parentheses", "Leere Klammern"))
         val inner = expression()
         when (peek().type) {
             T.RPAREN -> next()
             T.END -> Unit // forgive missing closing parentheses at the end
-            else -> throw MathError("Missing )")
+            else -> throw MathError(tr("Missing )", "Es fehlt eine )"))
         }
         return inner
     }
@@ -229,7 +229,7 @@ private class TokenParser(private val tokens: List<Token>) {
             val arg = if (peek().type == T.LPAREN) {
                 next(); parenthesized()
             } else {
-                if (peek().type == T.END) throw MathError("$n needs an argument")
+                if (peek().type == T.END) throw MathError(tr("$n needs an argument", "$n braucht ein Argument"))
                 power()
             }
             return Expr.Call(fn, arg)

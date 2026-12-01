@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tabs -->
+    <string name="tab_calculate">Rechnen</string>
+    <string name="tab_graph">Graph</string>
+    <string name="tab_tools">Werkzeuge</string>
+    <string name="tab_notebook">Notizbuch</string>
+
+    <!-- Calculate tab -->
+    <string name="angle_degrees">DEG</string>
+    <string name="angle_radians">RAD</string>
+    <string name="action_copy">Kopieren</string>
+    <string name="action_store">Speichern</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="store_title">Speichern in</string>
+    <string name="store_hint">Den Buchstaben in jeder Eingabe verwenden, zum Beispiel 2a + 1. Hervorgehobene Buchstaben haben schon einen Wert.</string>
+
+    <!-- What the smart input recognised -->
+    <string name="kind_integer">Ganze Zahl</string>
+    <string name="kind_fraction">Bruch</string>
+    <string name="kind_number">Rechnung</string>
+    <string name="kind_equation">Gleichung in x</string>
+    <string name="kind_system">Gleichungssystem</string>
+    <string name="kind_expression">Term in x</string>
+    <string name="kind_function">Funktion von x</string>
+
+    <!-- Lens chips -->
+    <string name="lens_steps">Rechenweg</string>
+    <string name="lens_solve_steps">Lösungsweg</string>
+    <string name="lens_graph">Graph</string>
+    <string name="lens_graph_both">Beide Seiten zeichnen</string>
+    <string name="lens_check">Probe</string>
+    <string name="lens_find_root">Nullstelle</string>
+    <string name="lens_decimal">Als Dezimalzahl</string>
+    <string name="lens_fraction">Als Bruch</string>
+    <string name="lens_mixed">Gemischte Zahl</string>
+    <string name="lens_prime_factors">Primfaktoren</string>
+    <string name="lens_bases">Binär/Hex</string>
+    <string name="lens_divisors">Teiler</string>
+
+    <!-- Key descriptions for screen readers -->
+    <string name="key_clear">Löschen</string>
+    <string name="key_delete">Zeichen löschen</string>
+    <string name="key_calculate">Berechnen</string>
+    <string name="key_divide">geteilt durch</string>
+    <string name="key_times">mal</string>
+    <string name="key_minus">minus</string>
+    <string name="key_plus">plus</string>
+    <string name="key_fraction_bar">Bruchstrich</string>
+    <string name="key_equals">Gleichheitszeichen</string>
+    <string name="key_power">hoch</string>
+    <string name="key_ans">vorheriges Ergebnis</string>
+    <string name="key_pi">Pi</string>
+    <string name="key_sqrt">Quadratwurzel</string>
+    <string name="key_squared">zum Quadrat</string>
+    <string name="key_factorial">Fakultät</string>
+    <string name="key_percent">Prozent</string>
+    <string name="key_abs">Betrag</string>
+    <string name="key_reciprocal">Kehrwert</string>
+    <string name="key_cursor_left">Cursor nach links</string>
+    <string name="key_cursor_right">Cursor nach rechts</string>
+    <string name="key_next_equation">nächste Gleichung</string>
+
+    <!-- Graph tab -->
+    <string name="graph_radians">Bogenmaß</string>
+    <string name="graph_reset_view">Ansicht zurücksetzen</string>
+    <string name="graph_add_label">Funktion hinzufügen</string>
+    <string name="graph_add">Funktion hinzufügen</string>
+    <string name="graph_remove">Entfernen</string>
+    <string name="graph_too_many">Höchstens %1$d Funktionen gleichzeitig. Zuerst eine entfernen.</string>
+
+    <!-- Tools tab -->
+    <string name="tools_coming_soon">Durchsuchbare Werkzeuge für Algebra, Geometrie, Analysis, Einheiten und mehr kommen in Phase 2.</string>
+
+    <!-- Notebook tab -->
+    <string name="notebook_history">Verlauf</string>
+    <string name="notebook_variables">Variablen</string>
+    <string name="notebook_variables_count">Variablen (%1$d)</string>
+    <string name="notebook_clear">Leeren</string>
+    <string name="notebook_history_empty">Deine Rechnungen erscheinen hier und bleiben auf diesem Gerät. Tippe auf eine, um sie wieder zu verwenden.</string>
+    <string name="notebook_variables_empty">Noch keine Variablen. Tippe unter einem Ergebnis auf Speichern, um seinen Wert in einem Buchstaben wie a abzulegen, und verwende ihn dann in jeder Eingabe: 2a + 1.</string>
+    <string name="notebook_variables_hint">Tippe auf eine Variable, um sie in den Rechner einzufügen.</string>
+    <string name="notebook_today">Heute</string>
+    <string name="notebook_yesterday">Gestern</string>
+    <string name="notebook_delete_variable">%1$s löschen</string>
+</resources>

@@ -1,5 +1,7 @@
 package io.github.borisbrock.mathkit.ui.notebook
 
+import io.github.borisbrock.mathkit.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,7 +40,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-private enum class Section(val label: String) { HISTORY("History"), VARIABLES("Variables") }
+private enum class Section { HISTORY, VARIABLES }
 
 /** Notebook tab: every calculation, grouped by day, and the stored variables. */
 @Composable
@@ -59,12 +61,16 @@ fun NotebookScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             for (s in Section.entries) {
-                val count = if (s == Section.VARIABLES && variables.isNotEmpty()) " (${variables.size})" else ""
-                FilterChip(selected = section == s, onClick = { section = s }, label = { Text(s.label + count) })
+                val label = when {
+                    s == Section.HISTORY -> stringResource(R.string.notebook_history)
+                    variables.isEmpty() -> stringResource(R.string.notebook_variables)
+                    else -> stringResource(R.string.notebook_variables_count, variables.size)
+                }
+                FilterChip(selected = section == s, onClick = { section = s }, label = { Text(label) })
             }
             Spacer(Modifier.weight(1f))
             if (section == Section.HISTORY && history.isNotEmpty()) {
-                TextButton(onClick = onClearHistory) { Text("Clear") }
+                TextButton(onClick = onClearHistory) { Text(stringResource(R.string.notebook_clear)) }
             }
         }
         when (section) {
@@ -87,7 +93,7 @@ private fun EmptyText(text: String) {
 @Composable
 private fun HistoryList(history: List<HistoryEntry>, onReuse: (HistoryEntry) -> Unit) {
     if (history.isEmpty()) {
-        EmptyText("Your calculations appear here and are kept on this device. Tap one to use it again.")
+        EmptyText(stringResource(R.string.notebook_history_empty))
         return
     }
     val colors = MaterialTheme.colorScheme
@@ -98,7 +104,7 @@ private fun HistoryList(history: List<HistoryEntry>, onReuse: (HistoryEntry) -> 
         for ((day, entries) in groups) {
             item(key = "day-$day") {
                 Text(
-                    dayLabel(day, today),
+                    dayLabel(day, today, stringResource(R.string.notebook_today), stringResource(R.string.notebook_yesterday)),
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.primary,
                     modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp),
@@ -122,9 +128,9 @@ private fun HistoryList(history: List<HistoryEntry>, onReuse: (HistoryEntry) -> 
     }
 }
 
-private fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
-    today -> "Today"
-    today.minusDays(1) -> "Yesterday"
+private fun dayLabel(day: LocalDate, today: LocalDate, todayText: String, yesterdayText: String): String = when (day) {
+    today -> todayText
+    today.minusDays(1) -> yesterdayText
     else -> day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
 }
 
@@ -135,7 +141,7 @@ private fun VariableList(
     onDelete: (String) -> Unit,
 ) {
     if (variables.isEmpty()) {
-        EmptyText("No variables yet. Tap Store under any result to keep its value in a letter such as a, then use it in any input: 2a + 1.")
+        EmptyText(stringResource(R.string.notebook_variables_empty))
         return
     }
     val colors = MaterialTheme.colorScheme
@@ -151,14 +157,14 @@ private fun VariableList(
                 Text(v.name, style = MathType.stepMath, color = colors.primary)
                 Text(" = " + NumberFormat.exact(v.value), style = MathType.stepMath, modifier = Modifier.weight(1f))
                 IconButton(onClick = { onDelete(v.name) }) {
-                    Icon(Icons.Outlined.Delete, contentDescription = "Delete ${v.name}")
+                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.notebook_delete_variable, v.name))
                 }
             }
             HorizontalDivider(color = colors.outlineVariant)
         }
         item {
             Text(
-                "Tap a variable to type it into the calculator.",
+                stringResource(R.string.notebook_variables_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 modifier = Modifier.padding(20.dp),
