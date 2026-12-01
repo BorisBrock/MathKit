@@ -42,6 +42,9 @@ import io.github.borisbrock.mathkit.R
 import io.github.borisbrock.mathkit.core.MathError
 import io.github.borisbrock.mathkit.core.Step
 import io.github.borisbrock.mathkit.core.ToolResult
+import io.github.borisbrock.mathkit.core.ToolTable
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import io.github.borisbrock.mathkit.ui.theme.MathType
 
 /**
@@ -122,6 +125,7 @@ fun ToolOutput(result: Result<ToolResult>?, onUseInCalculator: (String) -> Unit)
     }
     r.onSuccess { out ->
         ResultCard(out.answers, out.calculatorText, onUseInCalculator)
+        out.table?.let { TableCard(it) }
         if (out.steps.isNotEmpty()) StepsCard(out.steps)
     }
 }
@@ -203,4 +207,44 @@ fun ModeChips(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
 @Composable
 fun ToolHint(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** A plan or value table, for example a repayment plan. Wide tables scroll sideways. */
+@Composable
+fun TableCard(table: ToolTable) {
+    val colors = MaterialTheme.colorScheme
+    Column {
+        Text(
+            table.title,
+            style = MaterialTheme.typography.titleSmall,
+            color = colors.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+        Surface(color = colors.surfaceContainerLow, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 12.dp, horizontal = 8.dp)) {
+                TableRow(table.headers, header = true)
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), color = colors.outlineVariant)
+                table.rows.forEach { TableRow(it, header = false) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TableRow(cells: List<String>, header: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.padding(vertical = 3.dp)) {
+        cells.forEachIndexed { i, cell ->
+            Text(
+                cell,
+                // The first column is a short index (year, k); the others hold numbers.
+                modifier = Modifier.width(if (i == 0) 44.dp else 96.dp).padding(horizontal = 4.dp),
+                textAlign = if (i == 0) TextAlign.Start else TextAlign.End,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (header) FontWeight.Medium else FontWeight.Normal,
+                color = if (header) colors.onSurfaceVariant else colors.onSurface,
+                maxLines = 1,
+            )
+        }
+    }
 }

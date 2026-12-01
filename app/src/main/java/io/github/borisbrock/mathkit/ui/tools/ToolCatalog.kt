@@ -60,6 +60,7 @@ object ToolCatalog {
         ToolInfo(ToolId.PRIME_FACTORS, ToolCategory.NUMBERS, R.string.tool_primes_title, R.string.tool_primes_subtitle, R.string.tool_primes_keywords),
         ToolInfo(ToolId.PERCENT, ToolCategory.PERCENT, R.string.tool_percent_title, R.string.tool_percent_subtitle, R.string.tool_percent_keywords),
         ToolInfo(ToolId.RULE_OF_THREE, ToolCategory.PERCENT, R.string.tool_rule3_title, R.string.tool_rule3_subtitle, R.string.tool_rule3_keywords),
+        ToolInfo(ToolId.INTEREST, ToolCategory.PERCENT, R.string.tool_interest_title, R.string.tool_interest_subtitle, R.string.tool_interest_keywords),
     )
 
     fun info(id: ToolId): ToolInfo = tools.first { it.id == id }
