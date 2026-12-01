@@ -13,7 +13,15 @@ object NumberFormat {
 
     const val SIGNIFICANT_DIGITS = 12
     private const val MAX_PLAIN_INTEGER_DIGITS = 60
-    private val MC = MathContext(SIGNIFICANT_DIGITS, RoundingMode.HALF_EVEN)
+
+    /** Digits shown in decimal results, set from the app's settings (4 to 12). */
+    @Volatile
+    var significantDigits: Int = SIGNIFICANT_DIGITS
+        set(value) {
+            field = value.coerceIn(4, SIGNIFICANT_DIGITS)
+        }
+
+    private val MC: MathContext get() = MathContext(significantDigits, RoundingMode.HALF_EVEN)
 
     /** Exact form for exact values ("7/12", "42"), decimal form otherwise. */
     fun exact(v: Value): String = when (v) {
@@ -40,7 +48,7 @@ object NumberFormat {
         return minus(r.signum < 0) + whole + " " + rest + "/" + r.den
     }
 
-    /** Decimal form of any value, rounded to [SIGNIFICANT_DIGITS]. */
+    /** Decimal form of any value, rounded to [significantDigits]. */
     fun decimal(v: Value): String = when (v) {
         is Value.Exact -> if (v.r.isInteger) integer(v.r.num) else decimal(v.r.toBigDecimal(MC))
         is Value.Approx -> decimal(v.d)
@@ -65,7 +73,7 @@ object NumberFormat {
     /** True when the decimal form shown by [decimal] is not the full value. */
     fun isDecimalRounded(v: Value): Boolean = when (v) {
         is Value.Exact -> !v.r.hasTerminatingDecimal ||
-            v.r.toBigDecimal(MathContext.UNLIMITED.takeIf { v.r.hasTerminatingDecimal } ?: MC).precision() > SIGNIFICANT_DIGITS
+            v.r.toBigDecimal(MathContext.UNLIMITED.takeIf { v.r.hasTerminatingDecimal } ?: MC).precision() > significantDigits
         is Value.Approx -> v.d != 0.0
     }
 

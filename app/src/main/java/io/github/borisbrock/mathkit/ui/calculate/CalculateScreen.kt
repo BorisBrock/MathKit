@@ -31,8 +31,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,11 +81,23 @@ fun CalculateScreen(
     onLens: (LensId) -> Unit,
     onStore: (String) -> Unit,
     onOpenTool: (ToolId) -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxSize()) {
-        Display(state, onToggleAngle, onToggleResultForm, onLens, onStore, onOpenTool, Modifier.weight(0.42f).fillMaxWidth())
-        Keypad(onKey, Modifier.weight(0.58f).fillMaxWidth())
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight && maxWidth >= 600.dp) {
+            // Landscape and tablets: display on the left, keypad on the right.
+            Row(Modifier.fillMaxSize()) {
+                Display(state, onToggleAngle, onToggleResultForm, onLens, onStore, onOpenTool, onOpenSettings, Modifier.weight(1f).fillMaxSize())
+                Keypad(onKey, Modifier.weight(1f).fillMaxSize().padding(vertical = 8.dp))
+            }
+        } else {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Display(state, onToggleAngle, onToggleResultForm, onLens, onStore, onOpenTool, onOpenSettings, Modifier.weight(0.42f).widthIn(max = 720.dp).fillMaxWidth())
+                // On tablets in portrait, keys stay a comfortable size instead of stretching across the screen.
+                Keypad(onKey, Modifier.weight(0.58f).widthIn(max = 560.dp).fillMaxWidth())
+            }
+        }
     }
 }
 
@@ -94,6 +109,7 @@ private fun Display(
     onLens: (LensId) -> Unit,
     onStore: (String) -> Unit,
     onOpenTool: (ToolId) -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -105,6 +121,10 @@ private fun Display(
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.onSurfaceVariant,
                 )
+            }
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = onOpenSettings) {
+                Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings_title), tint = colors.onSurfaceVariant)
             }
         }
         val scroll = rememberScrollState()

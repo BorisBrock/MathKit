@@ -188,4 +188,39 @@
     <string name="notebook_today">Heute</string>
     <string name="notebook_yesterday">Gestern</string>
     <string name="notebook_delete_variable">%1$s löschen</string>
+
+    <!-- Settings and introduction -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_appearance">Darstellung</string>
+    <string name="settings_theme">Design</string>
+    <string name="settings_system">System</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_dark">Dunkel</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_calculator">Rechner</string>
+    <string name="settings_angle">Winkeleinheit</string>
+    <string name="settings_degrees">Grad</string>
+    <string name="settings_radians">Bogenmaß</string>
+    <string name="settings_digits">Stellen in Dezimalergebnissen</string>
+    <string name="settings_digits_hint">Exakte Ergebnisse wie 1/3 oder √2 bleiben, wie sie sind.</string>
+    <string name="settings_help">Hilfe</string>
+    <string name="settings_show_intro">Einführung noch einmal zeigen</string>
+    <string name="settings_about">Über MathKit</string>
+    <string name="settings_about_text">MathKit %1$s · kostenlos und Open Source (GPL-3.0)</string>
+    <string name="settings_source">Quellcode auf GitHub</string>
+    <string name="intro_type_title">Einfach eintippen</string>
+    <string name="intro_type_body">Rechnungen, Brüche, Gleichungen oder Funktionen: eine Eingabe für alles. MathKit erkennt, was du getippt hast.</string>
+    <string name="intro_type_example">2x + 3 = 7</string>
+    <string name="intro_lenses_title">Aus jedem Blickwinkel</string>
+    <string name="intro_lenses_body">Unter jedem Ergebnis zeigen Chips mehr: den Rechenweg, die Dezimalzahl, Primfaktoren oder einen Graphen.</string>
+    <string name="intro_lenses_example">Rechenweg · Dezimal · Graph</string>
+    <string name="intro_graph_title">Die Kurve sehen</string>
+    <string name="intro_graph_body">Zeichne mehrere Funktionen, zoome mit zwei Fingern und lass dir Nullstellen, Extrema und Schnittpunkte markieren.</string>
+    <string name="intro_graph_example">f(x) = x² − 4</string>
+    <string name="intro_tools_title">Werkzeuge für die Schule</string>
+    <string name="intro_tools_body">Quadratische Gleichungen, Dreiecke, Ableitungen, Einheiten und mehr. Such einfach nach dem Namen.</string>
+    <string name="intro_tools_example">Suche: „pq“, „Dreieck“, „ggT“</string>
+    <string name="intro_skip">Überspringen</string>
+    <string name="intro_next">Weiter</string>
+    <string name="intro_start">Los geht’s</string>
 </resources>

@@ -1,5 +1,6 @@
 package io.github.borisbrock.mathkit.ui.notebook
 
+import io.github.borisbrock.mathkit.ui.readableWidth
 import io.github.borisbrock.mathkit.R
 import io.github.borisbrock.mathkit.ui.MathText
 import androidx.compose.ui.res.stringResource
@@ -55,7 +56,7 @@ fun NotebookScreen(
     modifier: Modifier = Modifier,
 ) {
     var section by rememberSaveable { mutableStateOf(Section.HISTORY) }
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().readableWidth()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
