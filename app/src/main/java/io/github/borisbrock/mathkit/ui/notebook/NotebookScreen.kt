@@ -1,6 +1,7 @@
 package io.github.borisbrock.mathkit.ui.notebook
 
 import io.github.borisbrock.mathkit.R
+import io.github.borisbrock.mathkit.ui.MathText
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -120,7 +121,7 @@ private fun HistoryList(history: List<HistoryEntry>, onReuse: (HistoryEntry) -> 
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(entry.input, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, textAlign = TextAlign.End)
-                    Text(entry.answer, style = MathType.stepMath, color = colors.onSurface, textAlign = TextAlign.End)
+                    MathText(entry.answer, style = MathType.stepMath, color = colors.onSurface, textAlign = TextAlign.End)
                 }
                 HorizontalDivider(color = colors.outlineVariant)
             }
