@@ -70,6 +70,10 @@ private fun ToolContent(request: ToolRequest, onBack: () -> Unit, onUseInCalcula
         ToolId.QUADRATIC -> QuadraticTool(onBack)
         ToolId.EXPAND -> ExpandTool(request.input, onBack, onUseInCalculator)
         ToolId.FACTOR -> FactorTool(request.input, onBack, onUseInCalculator)
+        ToolId.TRIANGLE -> FigureTool(FigureKind.TRIANGLE, R.string.tool_triangle_title, onBack)
+        ToolId.RIGHT_TRIANGLE -> FigureTool(FigureKind.RIGHT_TRIANGLE, R.string.tool_right_triangle_title, onBack)
+        ToolId.CIRCLE -> FigureTool(FigureKind.CIRCLE, R.string.tool_circle_title, onBack)
+        ToolId.RECTANGLE -> FigureTool(FigureKind.RECTANGLE, R.string.tool_rectangle_title, onBack)
         ToolId.GCD_LCM -> GcdLcmTool(request.input, onBack, onUseInCalculator)
         ToolId.PRIME_FACTORS -> PrimeFactorsTool(request.input, onBack, onUseInCalculator)
     }

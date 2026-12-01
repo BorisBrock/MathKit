@@ -6,6 +6,10 @@ enum class ToolId {
     QUADRATIC,
     EXPAND,
     FACTOR,
+    TRIANGLE,
+    RIGHT_TRIANGLE,
+    CIRCLE,
+    RECTANGLE,
     GCD_LCM,
     PRIME_FACTORS,
 }
