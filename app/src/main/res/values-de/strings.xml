@@ -70,10 +70,11 @@
     <string name="key_next_equation">nächste Gleichung</string>
 
     <!-- Graph tab -->
-    <string name="graph_radians">Bogenmaß</string>
     <string name="graph_reset_view">Ansicht zurücksetzen</string>
     <string name="graph_add_label">Funktion hinzufügen</string>
     <string name="graph_add">Funktion hinzufügen</string>
+    <string name="graph_edit_label">Funktion bearbeiten</string>
+    <string name="graph_save">Funktion speichern</string>
     <string name="graph_remove">Entfernen</string>
     <string name="graph_too_many">Höchstens %1$d Funktionen gleichzeitig. Zuerst eine entfernen.</string>
     <string name="graph_analyze">Nullstellen, Extrema und Schnittpunkte zeigen</string>

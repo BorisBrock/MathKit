@@ -171,6 +171,7 @@ fun MathKitApp(
                     onDraftChange = graphViewModel::onDraftChange,
                     onAdd = { graphViewModel.addDraft(viewModel.knownValues) },
                     onRemove = graphViewModel::remove,
+                    onEdit = graphViewModel::edit,
                     onViewportChange = graphViewModel::setViewport,
                     onResetView = graphViewModel::resetView,
                     onToggleAnalysis = graphViewModel::toggleAnalysis,
