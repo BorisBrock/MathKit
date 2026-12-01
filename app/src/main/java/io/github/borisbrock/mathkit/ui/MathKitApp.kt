@@ -67,6 +67,7 @@ fun MathKitApp(
                 onKey = viewModel::onKey,
                 onToggleAngle = viewModel::toggleAngleUnit,
                 onToggleResultForm = viewModel::toggleResultForm,
+                onStore = viewModel::storeResult,
                 onLens = { lens ->
                     if (lens.opensGraph) {
                         // "Graph" sends the result to the Graph tab.
@@ -81,7 +82,7 @@ fun MathKitApp(
             Tab.GRAPH -> GraphScreen(
                 state = graphState,
                 onDraftChange = graphViewModel::onDraftChange,
-                onAdd = { graphViewModel.addDraft(viewModel.lastAnswer) },
+                onAdd = { graphViewModel.addDraft(viewModel.knownValues) },
                 onRemove = graphViewModel::remove,
                 onViewportChange = graphViewModel::setViewport,
                 onResetView = graphViewModel::resetView,
@@ -94,11 +95,17 @@ fun MathKitApp(
             )
             Tab.NOTEBOOK -> NotebookScreen(
                 history = state.history,
+                variables = state.variables,
                 onReuse = {
                     viewModel.reuse(it)
                     tab = Tab.CALCULATE
                 },
-                onClear = viewModel::clearHistory,
+                onClearHistory = viewModel::clearHistory,
+                onInsertVariable = {
+                    viewModel.insertText(it)
+                    tab = Tab.CALCULATE
+                },
+                onDeleteVariable = viewModel::deleteVariable,
                 modifier = modifier,
             )
         }

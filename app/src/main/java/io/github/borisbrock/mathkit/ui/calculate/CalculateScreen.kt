@@ -19,6 +19,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import io.github.borisbrock.mathkit.core.Variables
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -53,10 +66,11 @@ fun CalculateScreen(
     onToggleAngle: () -> Unit,
     onToggleResultForm: () -> Unit,
     onLens: (LensId) -> Unit,
+    onStore: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize()) {
-        Display(state, onToggleAngle, onToggleResultForm, onLens, Modifier.weight(0.42f).fillMaxWidth())
+        Display(state, onToggleAngle, onToggleResultForm, onLens, onStore, Modifier.weight(0.42f).fillMaxWidth())
         Keypad(onKey, Modifier.weight(0.58f).fillMaxWidth())
     }
 }
@@ -67,6 +81,7 @@ private fun Display(
     onToggleAngle: () -> Unit,
     onToggleResultForm: () -> Unit,
     onLens: (LensId) -> Unit,
+    onStore: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -102,7 +117,7 @@ private fun Display(
                     color = colors.error,
                     textAlign = TextAlign.End,
                 )
-                state.result != null -> ResultArea(state.result, onToggleResultForm, onLens)
+                state.result != null -> ResultArea(state.result, state.variables.map { it.name }, onToggleResultForm, onLens, onStore)
                 state.preview != null -> Text(
                     state.preview,
                     style = MathType.preview,
@@ -135,9 +150,17 @@ private fun InputLine(state: CalculatorUiState) {
 }
 
 @Composable
-private fun ResultArea(card: ResultCard, onToggleResultForm: () -> Unit, onLens: (LensId) -> Unit) {
+private fun ResultArea(
+    card: ResultCard,
+    usedNames: List<String>,
+    onToggleResultForm: () -> Unit,
+    onLens: (LensId) -> Unit,
+    onStore: (String) -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val analysis = card.analysis
+    val clipboard = LocalClipboardManager.current
+    var storing by remember { mutableStateOf(false) }
     Column(horizontalAlignment = Alignment.End) {
         Text(analysis.kind.label, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         val answer = if (card.showAlternate) analysis.alternateAnswer ?: analysis.answer else analysis.answer
@@ -148,6 +171,31 @@ private fun ResultArea(card: ResultCard, onToggleResultForm: () -> Unit, onLens:
             textAlign = TextAlign.End,
             modifier = Modifier.clickable(enabled = analysis.alternateAnswer != null, onClick = onToggleResultForm),
         )
+        // Actions row: copy the answer, or store its value in a variable.
+        Row {
+            TextButton(onClick = { clipboard.setText(AnnotatedString(answer.removePrefix("≈ "))) }) {
+                Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Copy")
+            }
+            if (analysis.value != null) {
+                TextButton(onClick = { storing = true }) {
+                    Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Store")
+                }
+            }
+        }
+        if (storing) {
+            StoreDialog(
+                usedNames = usedNames,
+                onPick = { name ->
+                    onStore(name)
+                    storing = false
+                },
+                onDismiss = { storing = false },
+            )
+        }
         if (analysis.lenses.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Row(
@@ -199,4 +247,40 @@ private fun LensPanel(content: LensContent) {
             }
         }
     }
+}
+
+/** Picks the letter to store a result in. Letters that already hold a value are highlighted. */
+@Composable
+private fun StoreDialog(usedNames: List<String>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Store in") },
+        text = {
+            Column {
+                Variables.storable.chunked(6).forEach { row ->
+                    Row(Modifier.fillMaxWidth()) {
+                        for (name in row) {
+                            val used = name in usedNames
+                            TextButton(onClick = { onPick(name) }, modifier = Modifier.weight(1f)) {
+                                Text(
+                                    name,
+                                    style = MathType.keySmall,
+                                    color = if (used) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                        repeat(6 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+                Text(
+                    "Use the letter in any input, for example 2a + 1. Highlighted letters already hold a value.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }

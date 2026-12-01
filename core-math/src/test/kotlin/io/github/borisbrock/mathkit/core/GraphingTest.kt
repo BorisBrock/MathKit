@@ -15,7 +15,7 @@ class GraphingTest {
         assertEquals(4.0, PlotFunction.parse("x^2")(2.0))
         assertEquals(4.0, PlotFunction.parse("y = x^2")(2.0))
         assertEquals(4.0, PlotFunction.parse("f(x) = x^2")(2.0))
-        assertEquals(15.0, PlotFunction.parse("3ans", Value.of(5))(0.0))
+        assertEquals(15.0, PlotFunction.parse("3ans", mapOf("ans" to Value.of(5)))(0.0))
         assertFailsWith<MathError> { PlotFunction.parse("t^2") }
         assertFailsWith<MathError> { PlotFunction.parse("ans + x") }
     }
