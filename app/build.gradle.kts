@@ -14,6 +14,9 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+
+        // English and German only, also for strings that libraries bring along.
+        resourceConfigurations += listOf("en", "de")
     }
 
     buildTypes {

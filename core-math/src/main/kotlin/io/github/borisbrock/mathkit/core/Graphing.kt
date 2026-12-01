@@ -91,8 +91,8 @@ class PlotFunction private constructor(
             val body = PREFIX.find(trimmed)?.let { trimmed.substring(it.range.last + 1) } ?: trimmed
             val expr = Parser.parseExpression(body)
             val unknown = expr.variables() - "x" - known.keys
-            if ("ans" in unknown) throw MathError("No previous answer yet")
-            if (unknown.isNotEmpty()) throw MathError("Unknown variable ${unknown.first()}. Graphs use x.")
+            if ("ans" in unknown) throw MathError(tr("No previous answer yet", "Noch kein vorheriges Ergebnis"))
+            if (unknown.isNotEmpty()) throw MathError(tr("Unknown variable ${unknown.first()}. Graphs use x.", "Unbekannte Variable ${unknown.first()}. Graphen verwenden x."))
             return of(expr, known)
         }
 

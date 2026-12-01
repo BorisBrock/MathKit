@@ -3,14 +3,14 @@ package io.github.borisbrock.mathkit.core
 import java.math.BigInteger
 
 /** What the smart input recognised. */
-enum class InputKind(val label: String) {
-    INTEGER("Whole number"),
-    FRACTION("Fraction"),
-    NUMBER("Calculation"),
-    EQUATION("Equation in x"),
-    SYSTEM("System of equations"),
-    EXPRESSION_IN_X("Expression in x"),
-    FUNCTION("Function of x"),
+enum class InputKind {
+    INTEGER,
+    FRACTION,
+    NUMBER,
+    EQUATION,
+    SYSTEM,
+    EXPRESSION_IN_X,
+    FUNCTION,
 }
 
 /**
@@ -18,19 +18,19 @@ enum class InputKind(val label: String) {
  * [opensGraph] are handled by the app (they open the Graph tab); the others
  * show their content under the result, see [SmartCalculator.lens].
  */
-enum class LensId(val label: String, val opensGraph: Boolean = false) {
-    STEPS("Show steps"),
-    SOLVE_STEPS("Solve with steps"),
-    GRAPH("Graph", opensGraph = true),
-    GRAPH_BOTH("Graph both sides", opensGraph = true),
-    CHECK("Check"),
-    FIND_ROOT("Find root"),
-    DECIMAL("As decimal"),
-    FRACTION("As fraction"),
-    MIXED("Mixed number"),
-    PRIME_FACTORS("Prime factors"),
-    BASES("Binary/hex"),
-    DIVISORS("Divisors"),
+enum class LensId(val opensGraph: Boolean = false) {
+    STEPS,
+    SOLVE_STEPS,
+    GRAPH(opensGraph = true),
+    GRAPH_BOTH(opensGraph = true),
+    CHECK,
+    FIND_ROOT,
+    DECIMAL,
+    FRACTION,
+    MIXED,
+    PRIME_FACTORS,
+    BASES,
+    DIVISORS,
 }
 
 sealed interface LensContent {
@@ -80,11 +80,11 @@ class SmartCalculator(
     fun analyze(input: String): CalcResult = try {
         CalcResult.Ok(analyzeOrThrow(input.trim()))
     } catch (e: MathError) {
-        CalcResult.Error(e.message ?: "Cannot calculate this")
+        CalcResult.Error(e.message ?: cannotCalculate())
     } catch (e: ArithmeticException) {
-        CalcResult.Error("Cannot calculate this")
+        CalcResult.Error(cannotCalculate())
     } catch (e: StackOverflowError) {
-        CalcResult.Error("Input is nested too deeply")
+        CalcResult.Error(tr("Input is nested too deeply", "Die Eingabe ist zu tief verschachtelt"))
     }
 
     /** A quiet live result while typing: the answer, or null when the input is not complete yet. */
@@ -108,9 +108,19 @@ class SmartCalculator(
         val unknowns = if (parsed is ParsedInput.System) LinearSystemSolver.UNKNOWNS else listOf("x")
         (vars - unknowns.toSet() - "ans" - variables.keys).firstOrNull()?.let {
             if (it == "y" || it == "z") {
-                throw MathError("Use y and z in a system of equations, separated by ;  for example x + y = 5; x − y = 1")
+                throw MathError(
+                    tr(
+                        "Use y and z in a system of equations, separated by ;  for example x + y = 5; x − y = 1",
+                        "y und z gibt es in Gleichungssystemen, getrennt durch ;  zum Beispiel x + y = 5; x − y = 1",
+                    )
+                )
             }
-            throw MathError("Unknown variable $it. Use x for equations, or store a value in $it first.")
+            throw MathError(
+                tr(
+                    "Unknown variable $it. Use x for equations, or store a value in $it first.",
+                    "Unbekannte Variable $it. Für Gleichungen x verwenden, oder zuerst einen Wert in $it speichern.",
+                )
+            )
         }
         return when (parsed) {
             is ParsedInput.Equation -> equation(input, parsed)
@@ -157,14 +167,14 @@ class SmartCalculator(
             val l = evaluator.eval(parsed.left)
             val r = evaluator.eval(parsed.right)
             val equal = valuesEqual(l, r)
-            val text = if (equal) "True" else "False"
+            val text = if (equal) tr("True", "Wahr") else tr("False", "Falsch")
             return Analysis(input, InputKind.EQUATION, text, null, null, emptyList(), parsed, evaluator)
         }
         val solved = try {
             LinearSolver.solve(parsed.left, parsed.right, evaluator)
         } catch (e: NotLinearException) {
             // No exact solver for this yet, but the graph shows where both sides meet.
-            return Analysis(input, InputKind.EQUATION, "No exact solver yet", null, null, listOf(LensId.GRAPH_BOTH), parsed, evaluator)
+            return Analysis(input, InputKind.EQUATION, tr("No exact solver yet", "Noch kein exakter Löser"), null, null, listOf(LensId.GRAPH_BOTH), parsed, evaluator)
         }
         return when (val s = solved.solution) {
             is LinearSolution.Unique -> {
@@ -173,9 +183,9 @@ class SmartCalculator(
                 Analysis(input, InputKind.EQUATION, "x = " + NumberFormat.exact(s.x), alt, s.x, lenses, parsed, evaluator)
             }
             LinearSolution.None ->
-                Analysis(input, InputKind.EQUATION, "No solution", null, null, listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH), parsed, evaluator)
+                Analysis(input, InputKind.EQUATION, noSolution(), null, null, listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH), parsed, evaluator)
             LinearSolution.All ->
-                Analysis(input, InputKind.EQUATION, "Every x is a solution", null, null, listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH), parsed, evaluator)
+                Analysis(input, InputKind.EQUATION, tr("Every x is a solution", "Jedes x ist eine Lösung"), null, null, listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH), parsed, evaluator)
         }
     }
 
@@ -195,8 +205,8 @@ class SmartCalculator(
         val solved = solveSystem(parsed)
         val answer = when (val s = solved.solution) {
             is SystemSolution.Unique -> s.values.entries.joinToString(", ") { "${it.key} = ${NumberFormat.exact(it.value)}" }
-            SystemSolution.None -> "No solution"
-            SystemSolution.Infinite -> "Infinitely many solutions"
+            SystemSolution.None -> noSolution()
+            SystemSolution.Infinite -> tr("Infinitely many solutions", "Unendlich viele Lösungen")
         }
         val canGraph = solved.unknowns == listOf("x", "y") &&
             LinearSystemSolver.lines(parsed.equations, evaluator).isNotEmpty()
@@ -211,7 +221,12 @@ class SmartCalculator(
     private fun solveSystem(parsed: ParsedInput.System): SolvedSystem = try {
         LinearSystemSolver.solve(parsed.equations, evaluator)
     } catch (e: SystemNotLinearException) {
-        throw MathError("Only linear systems can be solved so far: no products or powers of x, y and z.")
+        throw MathError(
+            tr(
+                "Only linear systems can be solved so far: no products or powers of x, y and z.",
+                "Bisher lassen sich nur lineare Systeme lösen: keine Produkte oder Potenzen von x, y und z.",
+            )
+        )
     }
 
     /** The functions a graph lens plots: the expression itself, or both sides of an equation. */
@@ -227,7 +242,7 @@ class SmartCalculator(
     fun lens(analysis: Analysis, id: LensId): LensContent = try {
         lensOrThrow(analysis, id)
     } catch (e: MathError) {
-        LensContent.Facts(listOf("" to (e.message ?: "Not available")))
+        LensContent.Facts(listOf("" to (e.message ?: tr("Not available", "Nicht verfügbar"))))
     }
 
     private fun lensOrThrow(a: Analysis, id: LensId): LensContent {
@@ -235,7 +250,7 @@ class SmartCalculator(
         val v = a.value
         return when (id) {
             LensId.GRAPH, LensId.GRAPH_BOTH ->
-                LensContent.Facts(listOf("" to "Opens on the Graph tab"))
+                LensContent.Facts(listOf("" to tr("Opens on the Graph tab", "Öffnet sich im Tab Graph")))
             LensId.STEPS -> LensContent.Steps(FractionSteps.explain((a.parsed as ParsedInput.Expression).expr))
             LensId.SOLVE_STEPS -> when (val p = a.parsed) {
                 is ParsedInput.System -> LensContent.Steps(solveSystem(p).steps)
@@ -258,33 +273,33 @@ class SmartCalculator(
                 val ok = valuesEqual(l, r)
                 LensContent.Facts(
                     listOf(
-                        "Insert" to "x = " + NumberFormat.exact(x),
-                        "Left side" to NumberFormat.exact(l),
-                        "Right side" to NumberFormat.exact(r),
-                        "Result" to if (ok) "Both sides are equal ✓" else "The sides differ",
+                        tr("Insert", "Einsetzen") to "x = " + NumberFormat.exact(x),
+                        tr("Left side", "Linke Seite") to NumberFormat.exact(l),
+                        tr("Right side", "Rechte Seite") to NumberFormat.exact(r),
+                        tr("Result", "Ergebnis") to if (ok) tr("Both sides are equal ✓", "Beide Seiten sind gleich ✓") else tr("The sides differ", "Die Seiten unterscheiden sich"),
                     )
                 )
             }
-            LensId.DECIMAL -> LensContent.Facts(listOf("Decimal" to decimalText(requireNotNull(v))))
-            LensId.FRACTION -> LensContent.Facts(listOf("Fraction" to NumberFormat.exact(requireNotNull(v))))
-            LensId.MIXED -> LensContent.Facts(listOf("Mixed number" to NumberFormat.mixed((v as Value.Exact).r)))
+            LensId.DECIMAL -> LensContent.Facts(listOf(tr("Decimal", "Dezimal") to decimalText(requireNotNull(v))))
+            LensId.FRACTION -> LensContent.Facts(listOf(tr("Fraction", "Bruch") to NumberFormat.exact(requireNotNull(v))))
+            LensId.MIXED -> LensContent.Facts(listOf(tr("Mixed number", "Gemischte Zahl") to NumberFormat.mixed((v as Value.Exact).r)))
             LensId.PRIME_FACTORS -> {
                 val n = (v as Value.Exact).r.num
-                val factors = NumberTheory.primeFactors(n) ?: throw MathError("Too large to factor quickly")
+                val factors = NumberTheory.primeFactors(n) ?: throw MathError(tr("Too large to factor quickly", "Zu groß, um schnell zu zerlegen"))
                 val text = NumberTheory.formatFactors(factors)
                 val isPrime = factors.size == 1 && factors[0].second == 1
                 val sign = if (n.signum() < 0) "−1 × " else ""
                 LensContent.Facts(
-                    listOf("Prime factors" to sign + text) +
-                        if (isPrime && n.signum() > 0) listOf("" to "$n is a prime number") else emptyList()
+                    listOf(tr("Prime factors", "Primfaktoren") to sign + text) +
+                        if (isPrime && n.signum() > 0) listOf("" to tr("$n is a prime number", "$n ist eine Primzahl")) else emptyList()
                 )
             }
             LensId.BASES -> LensContent.Facts(NumberTheory.bases((v as Value.Exact).r.num))
             LensId.DIVISORS -> {
-                val divs = NumberTheory.divisors((v as Value.Exact).r.num) ?: throw MathError("Too large to list divisors")
+                val divs = NumberTheory.divisors((v as Value.Exact).r.num) ?: throw MathError(tr("Too large to list divisors", "Zu groß, um alle Teiler aufzulisten"))
                 val shown = if (divs.size > MAX_DIVISORS_SHOWN) divs.take(MAX_DIVISORS_SHOWN).joinToString(", ") + ", …"
                 else divs.joinToString(", ")
-                LensContent.Facts(listOf("Count" to divs.size.toString(), "Divisors" to shown))
+                LensContent.Facts(listOf(tr("Count", "Anzahl") to divs.size.toString(), tr("Divisors", "Teiler") to shown))
             }
         }
     }
@@ -296,9 +311,9 @@ class SmartCalculator(
             val l = withValues.eval(eq.left)
             val r = withValues.eval(eq.right)
             val mark = if (valuesEqual(l, r)) "✓" else "✗"
-            "Equation ${i + 1}" to "${NumberFormat.exact(l)} = ${NumberFormat.exact(r)} $mark"
+            tr("Equation ${i + 1}", "Gleichung ${i + 1}") to "${NumberFormat.exact(l)} = ${NumberFormat.exact(r)} $mark"
         }
-        return LensContent.Facts(listOf("Insert" to s.values.entries.joinToString(", ") { "${it.key} = ${NumberFormat.exact(it.value)}" }) + rows)
+        return LensContent.Facts(listOf(tr("Insert", "Einsetzen") to s.values.entries.joinToString(", ") { "${it.key} = ${NumberFormat.exact(it.value)}" }) + rows)
     }
 
     private fun decimalText(v: Value): String =

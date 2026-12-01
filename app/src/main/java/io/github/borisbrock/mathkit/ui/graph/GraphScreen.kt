@@ -1,5 +1,7 @@
 package io.github.borisbrock.mathkit.ui.graph
 
+import io.github.borisbrock.mathkit.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -98,13 +100,13 @@ fun GraphScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Radians",
+                    stringResource(R.string.graph_radians),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 8.dp),
                 )
                 FilledTonalIconButton(onClick = onResetView) {
-                    Icon(Icons.Outlined.CenterFocusStrong, contentDescription = "Reset view")
+                    Icon(Icons.Outlined.CenterFocusStrong, contentDescription = stringResource(R.string.graph_reset_view))
                 }
             }
         }
@@ -123,11 +125,11 @@ private fun FunctionInput(state: GraphUiState, onDraftChange: (String) -> Unit, 
             onValueChange = onDraftChange,
             modifier = Modifier.weight(1f),
             singleLine = true,
-            label = { Text("Add a function") },
+            label = { Text(stringResource(R.string.graph_add_label)) },
             placeholder = { Text("y = x^2 − 1") },
             isError = error != null,
             supportingText = if (error != null) {
-                { Text(error) }
+                { Text(error.text()) }
             } else {
                 null
             },
@@ -135,7 +137,7 @@ private fun FunctionInput(state: GraphUiState, onDraftChange: (String) -> Unit, 
             keyboardActions = KeyboardActions(onDone = { onAdd() }),
         )
         FilledTonalIconButton(onClick = onAdd, modifier = Modifier.padding(start = 8.dp)) {
-            Icon(Icons.Outlined.Add, contentDescription = "Add function")
+            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.graph_add))
         }
     }
 }
@@ -152,7 +154,7 @@ private fun FunctionChips(state: GraphUiState, onRemove: (Long) -> Unit) {
                 onClick = { onRemove(entry.id) },
                 label = { Text("y = " + entry.function.text) },
                 leadingIcon = { Box(Modifier.size(10.dp).background(curveColor(entry.colorIndex), CircleShape)) },
-                trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = "Remove", modifier = Modifier.size(18.dp)) },
+                trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.graph_remove), modifier = Modifier.size(18.dp)) },
             )
         }
     }
@@ -272,4 +274,10 @@ private fun DrawScope.drawCurve(v: Viewport, segments: List<DoubleArray>, color:
         }
         drawPath(path, color, style = stroke)
     }
+}
+
+@Composable
+private fun DraftError.text(): String = when (this) {
+    is DraftError.Message -> text
+    DraftError.TooMany -> stringResource(R.string.graph_too_many, GraphViewModel.MAX_FUNCTIONS)
 }

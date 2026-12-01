@@ -1,5 +1,8 @@
 package io.github.borisbrock.mathkit.ui.calculate
 
+import io.github.borisbrock.mathkit.ui.labelRes
+import io.github.borisbrock.mathkit.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -89,7 +92,7 @@ private fun Display(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onToggleAngle) {
                 Text(
-                    if (state.angleUnit == AngleUnit.DEGREES) "DEG" else "RAD",
+                    stringResource(if (state.angleUnit == AngleUnit.DEGREES) R.string.angle_degrees else R.string.angle_radians),
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.onSurfaceVariant,
                 )
@@ -162,7 +165,7 @@ private fun ResultArea(
     val clipboard = LocalClipboardManager.current
     var storing by remember { mutableStateOf(false) }
     Column(horizontalAlignment = Alignment.End) {
-        Text(analysis.kind.label, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        Text(stringResource(analysis.kind.labelRes), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         val answer = if (card.showAlternate) analysis.alternateAnswer ?: analysis.answer else analysis.answer
         Text(
             answer,
@@ -176,13 +179,13 @@ private fun ResultArea(
             TextButton(onClick = { clipboard.setText(AnnotatedString(answer.removePrefix("≈ "))) }) {
                 Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Copy")
+                Text(stringResource(R.string.action_copy))
             }
             if (analysis.value != null) {
                 TextButton(onClick = { storing = true }) {
                     Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Store")
+                    Text(stringResource(R.string.action_store))
                 }
             }
         }
@@ -206,7 +209,7 @@ private fun ResultArea(
                     FilterChip(
                         selected = card.openLens == lens,
                         onClick = { onLens(lens) },
-                        label = { Text(lens.label) },
+                        label = { Text(stringResource(lens.labelRes)) },
                     )
                 }
             }
@@ -254,7 +257,7 @@ private fun LensPanel(content: LensContent) {
 private fun StoreDialog(usedNames: List<String>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Store in") },
+        title = { Text(stringResource(R.string.store_title)) },
         text = {
             Column {
                 Variables.storable.chunked(6).forEach { row ->
@@ -273,7 +276,7 @@ private fun StoreDialog(usedNames: List<String>, onPick: (String) -> Unit, onDis
                     }
                 }
                 Text(
-                    "Use the letter in any input, for example 2a + 1. Highlighted letters already hold a value.",
+                    stringResource(R.string.store_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
@@ -281,6 +284,6 @@ private fun StoreDialog(usedNames: List<String>, onPick: (String) -> Unit, onDis
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

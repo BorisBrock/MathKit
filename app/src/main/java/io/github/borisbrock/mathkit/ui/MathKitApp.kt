@@ -1,5 +1,8 @@
 package io.github.borisbrock.mathkit.ui
 
+import io.github.borisbrock.mathkit.R
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
@@ -29,11 +32,11 @@ import io.github.borisbrock.mathkit.ui.notebook.NotebookScreen
 import io.github.borisbrock.mathkit.ui.placeholder.ComingSoonScreen
 
 /** The four destinations. Four tabs, never more (see the project plan). */
-enum class Tab(val label: String, val icon: ImageVector) {
-    CALCULATE("Calculate", Icons.Outlined.Calculate),
-    GRAPH("Graph", Icons.AutoMirrored.Outlined.ShowChart),
-    TOOLS("Tools", Icons.Outlined.Apps),
-    NOTEBOOK("Notebook", Icons.Outlined.History),
+enum class Tab(@StringRes val label: Int, val icon: ImageVector) {
+    CALCULATE(R.string.tab_calculate, Icons.Outlined.Calculate),
+    GRAPH(R.string.tab_graph, Icons.AutoMirrored.Outlined.ShowChart),
+    TOOLS(R.string.tab_tools, Icons.Outlined.Apps),
+    NOTEBOOK(R.string.tab_notebook, Icons.Outlined.History),
 }
 
 @Composable
@@ -54,7 +57,7 @@ fun MathKitApp(
                         selected = tab == t,
                         onClick = { tab = t },
                         icon = { Icon(t.icon, contentDescription = null) },
-                        label = { Text(t.label) },
+                        label = { Text(stringResource(t.label)) },
                     )
                 }
             }
@@ -89,8 +92,8 @@ fun MathKitApp(
                 modifier = modifier,
             )
             Tab.TOOLS -> ComingSoonScreen(
-                Tab.TOOLS.icon, "Tools",
-                "Searchable tools for algebra, geometry, calculus, units and more arrive in phase 2.",
+                Tab.TOOLS.icon, stringResource(R.string.tab_tools),
+                stringResource(R.string.tools_coming_soon),
                 modifier,
             )
             Tab.NOTEBOOK -> NotebookScreen(

@@ -77,7 +77,7 @@ private class MultiLinearizer(private val evaluator: Evaluator, private val unkn
                 Op.DIV -> {
                     val d = linearize(e.right)
                     if (!d.isConstant) throw SystemNotLinearException()
-                    if (d.constant.isZero) throw MathError("Division by zero")
+                    if (d.constant.isZero) throw MathError(divisionByZero())
                     linearize(e.left).scale(Value.of(1) / d.constant)
                 }
                 Op.POW -> {
@@ -114,7 +114,7 @@ object LinearSystemSolver {
 
     fun solve(equations: List<ParsedInput.Equation>, evaluator: Evaluator): SolvedSystem {
         val used = UNKNOWNS.filter { v -> equations.any { it.left.uses(v) || it.right.uses(v) } }
-        if (used.isEmpty()) throw MathError("A system needs unknowns: use x, y and z")
+        if (used.isEmpty()) throw MathError(tr("A system needs unknowns: use x, y and z", "Ein Gleichungssystem braucht Unbekannte: x, y und z"))
         val lin = MultiLinearizer(evaluator, used.toSet())
         var rows = equations.map { eq ->
             val d = lin.linearize(eq.left) - lin.linearize(eq.right)
@@ -124,8 +124,8 @@ object LinearSystemSolver {
         fun show() = rows.joinToString("\n") { it.format(used) }
 
         val original = equations.joinToString("\n") { Printer.print(it.left) + " = " + Printer.print(it.right) }
-        steps += Step("Start with the system", original)
-        if (show() != original) steps += Step("Write each equation with the unknowns on the left", show())
+        steps += Step(tr("Start with the system", "Ausgangssystem"), original)
+        if (show() != original) steps += Step(tr("Write each equation with the unknowns on the left", "Jede Gleichung mit den Unbekannten links schreiben"), show())
 
         var pivotRow = 0
         val pivotOf = mutableMapOf<String, Int>()
@@ -138,7 +138,7 @@ object LinearSystemSolver {
                 ?: candidates.first()
             if (best != pivotRow) {
                 rows = rows.toMutableList().also { val t = it[best]; it[best] = it[pivotRow]; it[pivotRow] = t }
-                steps += Step("Swap equations ${pivotRow + 1} and ${best + 1}", show())
+                steps += Step(tr("Swap equations ${pivotRow + 1} and ${best + 1}", "Gleichungen ${pivotRow + 1} und ${best + 1} tauschen"), show())
             }
             // Eliminate v from every other equation.
             for (i in rows.indices) {
@@ -153,8 +153,8 @@ object LinearSystemSolver {
             val a = rows[pivotRow].coefficient(v)
             if (a != Value.of(1)) {
                 rows = rows.toMutableList().also { it[pivotRow] = it[pivotRow].scale(Value.of(1) / a) }
-                val text = if (a == Value.of(-1)) "Multiply equation ${pivotRow + 1} by −1"
-                else "Divide equation ${pivotRow + 1} by ${NumberFormat.exact(a)}"
+                val text = if (a == Value.of(-1)) tr("Multiply equation ${pivotRow + 1} by −1", "Gleichung ${pivotRow + 1} mit −1 multiplizieren")
+                else tr("Divide equation ${pivotRow + 1} by ${NumberFormat.exact(a)}", "Gleichung ${pivotRow + 1} durch ${NumberFormat.exact(a)} teilen")
                 steps += Step(text, show())
             }
             pivotOf[v] = pivotRow
@@ -164,20 +164,23 @@ object LinearSystemSolver {
         val inconsistent = rows.any { r -> used.all { r.coefficient(it).isZero } && !r.rhs.isZero }
         val solution = when {
             inconsistent -> {
-                steps += Step("One equation says 0 equals a non-zero number, so there is no solution", show())
+                steps += Step(tr("One equation says 0 equals a non-zero number, so there is no solution", "Eine Gleichung sagt 0 = Zahl ungleich 0, also gibt es keine Lösung"), show())
                 SystemSolution.None
             }
             pivotOf.size < used.size -> {
                 val free = used.filterNot { it in pivotOf }
                 steps += Step(
-                    "Not every unknown is fixed (${free.joinToString(", ")} can be chosen freely), so there are infinitely many solutions",
+                    tr(
+                        "Not every unknown is fixed (${free.joinToString(", ")} can be chosen freely), so there are infinitely many solutions",
+                        "Nicht jede Unbekannte ist festgelegt (${free.joinToString(", ")} frei wählbar), also gibt es unendlich viele Lösungen",
+                    ),
                     show(),
                 )
                 SystemSolution.Infinite
             }
             else -> {
                 val values = used.associateWith { v -> rows[pivotOf.getValue(v)].rhs }
-                steps += Step("Solution", values.entries.joinToString(", ") { "${it.key} = ${NumberFormat.exact(it.value)}" })
+                steps += Step(tr("Solution", "Lösung"), values.entries.joinToString(", ") { "${it.key} = ${NumberFormat.exact(it.value)}" })
                 SystemSolution.Unique(values)
             }
         }
@@ -188,9 +191,13 @@ object LinearSystemSolver {
         val negative = k.toDouble() < 0
         val magnitude = if (negative) -k else k
         val times = if (magnitude == Value.of(1)) "" else NumberFormat.exact(magnitude) + " × "
-        val verb = if (negative) "Add" else "Subtract"
-        val prep = if (negative) "to" else "from"
-        return "$verb ${times}equation ${from + 1} $prep equation ${into + 1} to eliminate $v"
+        return if (negative) tr(
+            "Add ${times}equation ${from + 1} to equation ${into + 1} to eliminate $v",
+            "${times}Gleichung ${from + 1} zu Gleichung ${into + 1} addieren, um $v zu eliminieren",
+        ) else tr(
+            "Subtract ${times}equation ${from + 1} from equation ${into + 1} to eliminate $v",
+            "${times}Gleichung ${from + 1} von Gleichung ${into + 1} subtrahieren, um $v zu eliminieren",
+        )
     }
 
     /**

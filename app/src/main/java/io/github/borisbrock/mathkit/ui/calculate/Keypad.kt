@@ -1,6 +1,9 @@
 package io.github.borisbrock.mathkit.ui.calculate
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.ui.res.stringResource
+import io.github.borisbrock.mathkit.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,42 +38,42 @@ data class Key(
     val label: String,
     val action: KeyAction,
     val style: KeyStyle = KeyStyle.DIGIT,
-    val description: String? = null,
+    @StringRes val description: Int? = null,
 )
 
-private fun ins(label: String, text: String = label, style: KeyStyle = KeyStyle.DIGIT, description: String? = null) =
+private fun ins(label: String, text: String = label, style: KeyStyle = KeyStyle.DIGIT, @StringRes description: Int? = null) =
     Key(label, KeyAction.Insert(text), style, description)
 
-private val Clear = Key("C", KeyAction.Clear, KeyStyle.FUNCTION, "Clear")
-private val Backspace = Key("⌫", KeyAction.Backspace, KeyStyle.FUNCTION, "Delete")
-private val Enter = Key("↵", KeyAction.Evaluate, KeyStyle.ACCENT, "Calculate")
+private val Clear = Key("C", KeyAction.Clear, KeyStyle.FUNCTION, R.string.key_clear)
+private val Backspace = Key("⌫", KeyAction.Backspace, KeyStyle.FUNCTION, R.string.key_delete)
+private val Enter = Key("↵", KeyAction.Evaluate, KeyStyle.ACCENT, R.string.key_calculate)
 
 /** Basic page: digits, the four operations, plus the fraction bar and x that school maths needs most. */
 val BasicKeys: List<List<Key>> = listOf(
-    listOf(Clear, ins("(", style = KeyStyle.FUNCTION), ins(")", style = KeyStyle.FUNCTION), Backspace, ins("÷", style = KeyStyle.OPERATOR, description = "divide")),
-    listOf(ins("7"), ins("8"), ins("9"), ins("x", style = KeyStyle.FUNCTION), ins("×", style = KeyStyle.OPERATOR, description = "times")),
-    listOf(ins("4"), ins("5"), ins("6"), ins("a/b", "/", KeyStyle.FUNCTION, "fraction bar"), ins("−", style = KeyStyle.OPERATOR, description = "minus")),
-    listOf(ins("1"), ins("2"), ins("3"), ins("=", style = KeyStyle.FUNCTION, description = "equals sign"), ins("+", style = KeyStyle.OPERATOR, description = "plus")),
-    listOf(ins("0"), ins("."), ins("xʸ", "^", KeyStyle.FUNCTION, "power"), ins("ans", style = KeyStyle.FUNCTION, description = "previous answer"), Enter),
+    listOf(Clear, ins("(", style = KeyStyle.FUNCTION), ins(")", style = KeyStyle.FUNCTION), Backspace, ins("÷", style = KeyStyle.OPERATOR, description = R.string.key_divide)),
+    listOf(ins("7"), ins("8"), ins("9"), ins("x", style = KeyStyle.FUNCTION), ins("×", style = KeyStyle.OPERATOR, description = R.string.key_times)),
+    listOf(ins("4"), ins("5"), ins("6"), ins("a/b", "/", KeyStyle.FUNCTION, R.string.key_fraction_bar), ins("−", style = KeyStyle.OPERATOR, description = R.string.key_minus)),
+    listOf(ins("1"), ins("2"), ins("3"), ins("=", style = KeyStyle.FUNCTION, description = R.string.key_equals), ins("+", style = KeyStyle.OPERATOR, description = R.string.key_plus)),
+    listOf(ins("0"), ins("."), ins("xʸ", "^", KeyStyle.FUNCTION, R.string.key_power), ins("ans", style = KeyStyle.FUNCTION, description = R.string.key_ans), Enter),
 )
 
 /** Scientific page: functions, constants and cursor keys. */
 val ScientificKeys: List<List<Key>> = listOf(
-    listOf(ins("sin", "sin("), ins("cos", "cos("), ins("tan", "tan("), ins("π", description = "pi"), ins("e")),
-    listOf(ins("sin⁻¹", "asin("), ins("cos⁻¹", "acos("), ins("tan⁻¹", "atan("), ins("√", "√(", description = "square root"), ins("x²", "^2", description = "squared")),
-    listOf(ins("ln", "ln("), ins("log", "log("), ins("eˣ", "exp("), ins("n!", "!", description = "factorial"), ins("%", description = "percent")),
-    listOf(ins("|x|", "abs(", description = "absolute value"), ins("10ˣ", "10^("), ins("x⁻¹", "^(−1)", description = "reciprocal"),
-        Key("◀", KeyAction.CursorLeft, KeyStyle.FUNCTION, "cursor left"), Key("▶", KeyAction.CursorRight, KeyStyle.FUNCTION, "cursor right")),
+    listOf(ins("sin", "sin("), ins("cos", "cos("), ins("tan", "tan("), ins("π", description = R.string.key_pi), ins("e")),
+    listOf(ins("sin⁻¹", "asin("), ins("cos⁻¹", "acos("), ins("tan⁻¹", "atan("), ins("√", "√(", description = R.string.key_sqrt), ins("x²", "^2", description = R.string.key_squared)),
+    listOf(ins("ln", "ln("), ins("log", "log("), ins("eˣ", "exp("), ins("n!", "!", description = R.string.key_factorial), ins("%", description = R.string.key_percent)),
+    listOf(ins("|x|", "abs(", description = R.string.key_abs), ins("10ˣ", "10^("), ins("x⁻¹", "^(−1)", description = R.string.key_reciprocal),
+        Key("◀", KeyAction.CursorLeft, KeyStyle.FUNCTION, R.string.key_cursor_left), Key("▶", KeyAction.CursorRight, KeyStyle.FUNCTION, R.string.key_cursor_right)),
     listOf(Clear, ins("(", style = KeyStyle.FUNCTION), ins(")", style = KeyStyle.FUNCTION), Backspace, Enter),
 ).map { row -> row.map { if (it.style == KeyStyle.DIGIT) it.copy(style = KeyStyle.FUNCTION) else it } }
 
 /** Letters page: unknowns and separators for systems of equations, plus stored-variable letters. */
 val LetterKeys: List<List<Key>> = listOf(
-    listOf(ins("x"), ins("y"), ins("z"), ins("=", description = "equals sign"), ins(";", "; ", description = "next equation")),
+    listOf(ins("x"), ins("y"), ins("z"), ins("=", description = R.string.key_equals), ins(";", "; ", description = R.string.key_next_equation)),
     listOf(ins("a"), ins("b"), ins("c"), ins("d"), ins("f")),
     listOf(ins("g"), ins("h"), ins("k"), ins("m"), ins("n")),
     listOf(ins("p"), ins("q"), ins("r"), ins("s"), ins("t")),
-    listOf(Clear, Key("◀", KeyAction.CursorLeft, KeyStyle.FUNCTION, "cursor left"), Key("▶", KeyAction.CursorRight, KeyStyle.FUNCTION, "cursor right"), Backspace, Enter),
+    listOf(Clear, Key("◀", KeyAction.CursorLeft, KeyStyle.FUNCTION, R.string.key_cursor_left), Key("▶", KeyAction.CursorRight, KeyStyle.FUNCTION, R.string.key_cursor_right), Backspace, Enter),
 ).map { row -> row.map { if (it.style == KeyStyle.DIGIT) it.copy(style = KeyStyle.FUNCTION) else it } }
 
 /** Swipe sideways between the Basic, Scientific and Letters layouts; dots show which one is active. */
@@ -124,6 +127,7 @@ private fun KeyButton(key: Key, onKey: (KeyAction) -> Unit, modifier: Modifier =
         KeyStyle.ACCENT -> colors.primary to colors.onPrimary
     }
     val haptics = LocalHapticFeedback.current
+    val description = key.description?.let { stringResource(it) }
     Surface(
         onClick = {
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -131,7 +135,7 @@ private fun KeyButton(key: Key, onKey: (KeyAction) -> Unit, modifier: Modifier =
         },
         modifier = modifier
             .padding(3.dp)
-            .semantics { key.description?.let { contentDescription = it } },
+            .semantics { description?.let { contentDescription = it } },
         shape = RoundedCornerShape(16.dp),
         color = container,
         contentColor = content,
