@@ -149,6 +149,11 @@
     <string name="tool_limit_keywords">grenzwert,limes,lim,unendlich,asymptote,0/0,l hospital,annähern</string>
     <string name="tool_limit_target">x geht gegen</string>
 
+    <string name="tool_units_title">Einheiten umrechnen</string>
+    <string name="tool_units_subtitle">Länge, Fläche, Volumen, Masse, Zeit, Geschwindigkeit, Temperatur und mehr</string>
+    <string name="tool_units_keywords">einheiten,umrechnen,umrechnung,einheitenumrechner,länge,fläche,volumen,masse,gewicht,zeit,geschwindigkeit,temperatur,winkel,druck,energie,daten,meter,meilen,zoll,fuß,celsius,fahrenheit,kelvin,liter,gallone,pfund,kilogramm,km/h,bar,kalorie,kilowattstunde,byte,bogenmaß,grad</string>
+    <string name="tool_units_value">Wert in %1$s</string>
+
     <string name="tool_gcd_title">ggT und kgV</string>
     <string name="tool_gcd_subtitle">Größter gemeinsamer Teiler und kleinstes gemeinsames Vielfaches</string>
     <string name="tool_gcd_keywords">ggt,kgv,größter gemeinsamer teiler,kleinstes gemeinsames vielfaches,hauptnenner,euklid,euklidischer algorithmus,brüche kürzen</string>

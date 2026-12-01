@@ -77,6 +77,7 @@ private fun ToolContent(request: ToolRequest, onBack: () -> Unit, onUseInCalcula
         ToolId.DERIVATIVE -> DerivativeTool(request.input, onBack, onUseInCalculator)
         ToolId.INTEGRAL -> IntegralTool(request.input, onBack, onUseInCalculator)
         ToolId.LIMIT -> LimitTool(request.input, onBack, onUseInCalculator)
+        ToolId.UNIT_CONVERTER -> UnitConverterTool(onBack)
         ToolId.GCD_LCM -> GcdLcmTool(request.input, onBack, onUseInCalculator)
         ToolId.PRIME_FACTORS -> PrimeFactorsTool(request.input, onBack, onUseInCalculator)
     }

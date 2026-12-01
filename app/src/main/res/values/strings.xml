@@ -151,6 +151,11 @@
     <string name="tool_limit_keywords">limit,lim,approach,tends to,infinity,asymptote,0/0,l hopital</string>
     <string name="tool_limit_target">x goes to</string>
 
+    <string name="tool_units_title">Unit converter</string>
+    <string name="tool_units_subtitle">Length, area, volume, mass, time, speed, temperature and more</string>
+    <string name="tool_units_keywords">units,convert,conversion,metric,imperial,length,area,volume,mass,weight,time,speed,temperature,angle,pressure,energy,data,km,miles,inch,feet,celsius,fahrenheit,kelvin,litre,gallon,pound,kg,mph,km/h,bar,psi,calorie,kwh,byte,radian,degree</string>
+    <string name="tool_units_value">Value in %1$s</string>
+
     <string name="tool_gcd_title">GCD and LCM</string>
     <string name="tool_gcd_subtitle">Greatest common divisor and least common multiple</string>
     <string name="tool_gcd_keywords">gcd,hcf,gcf,lcm,greatest common divisor,highest common factor,least common multiple,lowest common denominator,euclid,simplify fractions</string>
