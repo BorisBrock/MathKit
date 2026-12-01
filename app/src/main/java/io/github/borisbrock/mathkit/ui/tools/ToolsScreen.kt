@@ -110,6 +110,7 @@ private fun ToolContent(request: ToolRequest, onBack: () -> Unit, onUseInCalcula
         ToolId.RULE_OF_THREE -> RuleOfThreeTool(onBack, onUseInCalculator)
         ToolId.INTEREST -> InterestTool(onBack, onUseInCalculator)
         ToolId.VECTORS -> VectorTool(request.input, onBack, onUseInCalculator)
+        ToolId.BINOMIAL -> BinomialTool(onBack, onUseInCalculator)
     }
 }
 

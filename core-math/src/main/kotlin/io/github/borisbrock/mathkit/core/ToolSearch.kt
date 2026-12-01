@@ -21,6 +21,7 @@ enum class ToolId {
     RULE_OF_THREE,
     INTEREST,
     VECTORS,
+    BINOMIAL,
 }
 
 /**

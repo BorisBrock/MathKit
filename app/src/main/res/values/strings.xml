@@ -238,6 +238,17 @@
     <string name="tool_vectors_first">Point, line or plane</string>
     <string name="tool_vectors_second">Second object (optional)</string>
 
+    <!-- Binomial distribution -->
+    <string name="category_probability">Probability</string>
+    <string name="tool_binomial_title">Binomial distribution</string>
+    <string name="tool_binomial_subtitle">Exactly, at most or at least k hits, with the cumulative table</string>
+    <string name="tool_binomial_keywords">binomial,binomial distribution,bernoulli,bernoulli trial,probability,stochastics,statistics,cumulative,cdf,pdf,at most,at least,exactly,hits,successes,expected value,mean,standard deviation,variance,distribution table,histogram</string>
+    <string name="tool_binomial_n">Number of trials n</string>
+    <string name="tool_binomial_p">Probability of a hit p</string>
+    <string name="tool_binomial_k">Hits k</string>
+    <string name="tool_binomial_a">From a</string>
+    <string name="tool_binomial_b">To b</string>
+
     <!-- Notebook tab -->
     <string name="notebook_history">History</string>
     <string name="notebook_variables">Variables</string>
