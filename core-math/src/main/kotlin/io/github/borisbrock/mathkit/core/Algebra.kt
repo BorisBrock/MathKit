@@ -217,6 +217,7 @@ object Algebra {
             steps += Step(tr("Take the square root: there are two solutions", "Wurzel ziehen: es gibt zwei Lösungen"), "x = ±" + plus.text.removePrefix("+"))
             return listOf(surd(BigInteger.ZERO, k, m, r.den, positive = false), plus)
         }
+        if (I18n.language == Language.DE) pqSteps(a, b, c, steps)?.let { return it }
         steps += Step(
             tr("Use the quadratic formula with a = $a, b = ${n(b)}, c = ${n(c)}", "abc-Formel (Mitternachtsformel) mit a = $a, b = ${n(b)}, c = ${n(c)}"),
             "x = (−b ± √(b^2 − 4ac)) / (2a)",
@@ -248,6 +249,47 @@ object Algebra {
             }
         }
     }
+
+    /**
+     * The pq-formula, as German schools teach it: bring the equation into
+     * normal form x² + px + q = 0, then x = −p/2 ± √((p/2)² − q).
+     * The roots are the same as with the abc-formula.
+     */
+    private fun pqSteps(a: BigInteger, b: BigInteger, c: BigInteger, steps: MutableList<Step>): List<RealRoot> {
+        val p = Rational.of(b, a)
+        val q = Rational.of(c, a)
+        if (a != BigInteger.ONE) {
+            steps += Step("Durch $a teilen, um die Normalform zu erhalten", Poly.of(listOf(q, p, Rational.ONE)).format() + " = 0")
+        }
+        steps += Step("pq-Formel mit p = ${fr(p)}, q = ${fr(q)}", "x = −p/2 ± √((p/2)^2 − q)")
+        val half = p / Rational.of(2)
+        val d = half * half - q
+        steps += Step(
+            "Die Diskriminante berechnen",
+            "D = (p/2)^2 − q = ${pr(half)}^2 − ${pr(q)} = ${fr(d)}",
+        )
+        val twoA = a * BigInteger.TWO
+        return when (d.signum) {
+            -1 -> {
+                steps += Step("D ist negativ, also gibt es keine reelle Lösung", "")
+                emptyList()
+            }
+            0 -> {
+                steps += Step("D = 0, also gibt es genau eine Lösung", "x = −p/2 = " + fr(-half))
+                listOf(rationalRoot(-half))
+            }
+            else -> {
+                steps += Step("D ist positiv, also gibt es zwei Lösungen", "x = ${fr(-half)} ± √(${fr(d)})")
+                val (k, m) = splitSquare(b * b - BigInteger.valueOf(4) * a * c)
+                listOf(surd(-b, k, m, twoA, positive = false), surd(-b, k, m, twoA, positive = true))
+            }
+        }
+    }
+
+    private fun fr(r: Rational) = NumberFormat.fraction(r)
+
+    /** Negative numbers and fractions in brackets when inserted into a formula: (−3/2)^2. */
+    private fun pr(r: Rational) = if (r.signum < 0 || !r.isInteger) "(${fr(r)})" else fr(r)
 
     /** (B ± K√M) / A as a root, reduced and written like "1 + √2" or "(3 − √5)/2". */
     private fun surd(bIn: BigInteger, kIn: BigInteger, m: BigInteger, aIn: BigInteger, positive: Boolean): RealRoot {
