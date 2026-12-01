@@ -64,11 +64,20 @@ val ScientificKeys: List<List<Key>> = listOf(
     listOf(Clear, ins("(", style = KeyStyle.FUNCTION), ins(")", style = KeyStyle.FUNCTION), Backspace, Enter),
 ).map { row -> row.map { if (it.style == KeyStyle.DIGIT) it.copy(style = KeyStyle.FUNCTION) else it } }
 
-/** Swipe sideways between the Basic and Scientific layouts; dots show which one is active. */
+/** Letters page: unknowns and separators for systems of equations, plus stored-variable letters. */
+val LetterKeys: List<List<Key>> = listOf(
+    listOf(ins("x"), ins("y"), ins("z"), ins("=", description = "equals sign"), ins(";", "; ", description = "next equation")),
+    listOf(ins("a"), ins("b"), ins("c"), ins("d"), ins("f")),
+    listOf(ins("g"), ins("h"), ins("k"), ins("m"), ins("n")),
+    listOf(ins("p"), ins("q"), ins("r"), ins("s"), ins("t")),
+    listOf(Clear, Key("◀", KeyAction.CursorLeft, KeyStyle.FUNCTION, "cursor left"), Key("▶", KeyAction.CursorRight, KeyStyle.FUNCTION, "cursor right"), Backspace, Enter),
+).map { row -> row.map { if (it.style == KeyStyle.DIGIT) it.copy(style = KeyStyle.FUNCTION) else it } }
+
+/** Swipe sideways between the Basic, Scientific and Letters layouts; dots show which one is active. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Keypad(onKey: (KeyAction) -> Unit, modifier: Modifier = Modifier) {
-    val pages = listOf(BasicKeys, ScientificKeys)
+    val pages = listOf(BasicKeys, ScientificKeys, LetterKeys)
     val pager = rememberPagerState(pageCount = { pages.size })
     Column(modifier) {
         HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->

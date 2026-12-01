@@ -158,7 +158,7 @@ class CalculatorTest {
 
     @Test
     fun `unknown variables are reported`() {
-        assertTrue(error("2y + 1").contains("Unknown variable y"))
+        assertTrue(error("2b + 1").contains("Unknown variable b"))
     }
 
     @Test

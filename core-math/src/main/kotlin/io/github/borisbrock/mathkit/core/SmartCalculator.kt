@@ -8,6 +8,7 @@ enum class InputKind(val label: String) {
     FRACTION("Fraction"),
     NUMBER("Calculation"),
     EQUATION("Equation in x"),
+    SYSTEM("System of equations"),
     EXPRESSION_IN_X("Expression in x"),
     FUNCTION("Function of x"),
 }
@@ -102,12 +103,18 @@ class SmartCalculator(
         val vars = when (parsed) {
             is ParsedInput.Expression -> parsed.expr.variables()
             is ParsedInput.Equation -> parsed.left.variables() + parsed.right.variables()
+            is ParsedInput.System -> parsed.equations.flatMap { it.left.variables() + it.right.variables() }.toSet()
         }
-        (vars - "x" - "ans" - variables.keys).firstOrNull()?.let {
+        val unknowns = if (parsed is ParsedInput.System) LinearSystemSolver.UNKNOWNS else listOf("x")
+        (vars - unknowns.toSet() - "ans" - variables.keys).firstOrNull()?.let {
+            if (it == "y" || it == "z") {
+                throw MathError("Use y and z in a system of equations, separated by ;  for example x + y = 5; x − y = 1")
+            }
             throw MathError("Unknown variable $it. Use x for equations, or store a value in $it first.")
         }
         return when (parsed) {
             is ParsedInput.Equation -> equation(input, parsed)
+            is ParsedInput.System -> system(input, parsed)
             is ParsedInput.Expression ->
                 if ("x" in vars) expressionInX(input, parsed) else number(input, parsed)
         }
@@ -184,10 +191,36 @@ class SmartCalculator(
         return Analysis(input, InputKind.EXPRESSION_IN_X, form.format(), null, null, lenses, parsed, evaluator)
     }
 
+    private fun system(input: String, parsed: ParsedInput.System): Analysis {
+        val solved = solveSystem(parsed)
+        val answer = when (val s = solved.solution) {
+            is SystemSolution.Unique -> s.values.entries.joinToString(", ") { "${it.key} = ${NumberFormat.exact(it.value)}" }
+            SystemSolution.None -> "No solution"
+            SystemSolution.Infinite -> "Infinitely many solutions"
+        }
+        val canGraph = solved.unknowns == listOf("x", "y") &&
+            LinearSystemSolver.lines(parsed.equations, evaluator).isNotEmpty()
+        val lenses = listOfNotNull(
+            LensId.SOLVE_STEPS,
+            LensId.GRAPH.takeIf { canGraph },
+            LensId.CHECK.takeIf { solved.solution is SystemSolution.Unique },
+        )
+        return Analysis(input, InputKind.SYSTEM, answer, null, null, lenses, parsed, evaluator)
+    }
+
+    private fun solveSystem(parsed: ParsedInput.System): SolvedSystem = try {
+        LinearSystemSolver.solve(parsed.equations, evaluator)
+    } catch (e: SystemNotLinearException) {
+        throw MathError("Only linear systems can be solved so far: no products or powers of x, y and z.")
+    }
+
     /** The functions a graph lens plots: the expression itself, or both sides of an equation. */
     fun graphFunctions(analysis: Analysis): List<PlotFunction> = when (val p = analysis.parsed) {
         is ParsedInput.Expression -> listOf(PlotFunction.of(p.expr, known))
         is ParsedInput.Equation -> listOf(PlotFunction.of(p.left, known), PlotFunction.of(p.right, known))
+        is ParsedInput.System -> LinearSystemSolver.lines(p.equations, analysis.evaluator).map { (text, expr) ->
+            PlotFunction.of(expr, known, text)
+        }
     }
 
     /** Computes what a lens shows. Lenses are computed lazily, only when tapped. */
@@ -204,16 +237,19 @@ class SmartCalculator(
             LensId.GRAPH, LensId.GRAPH_BOTH ->
                 LensContent.Facts(listOf("" to "Opens on the Graph tab"))
             LensId.STEPS -> LensContent.Steps(FractionSteps.explain((a.parsed as ParsedInput.Expression).expr))
-            LensId.SOLVE_STEPS -> {
-                val eq = a.parsed as ParsedInput.Equation
-                LensContent.Steps(LinearSolver.solve(eq.left, eq.right, ev).steps)
+            LensId.SOLVE_STEPS -> when (val p = a.parsed) {
+                is ParsedInput.System -> LensContent.Steps(solveSystem(p).steps)
+                else -> {
+                    val eq = p as ParsedInput.Equation
+                    LensContent.Steps(LinearSolver.solve(eq.left, eq.right, ev).steps)
+                }
             }
             LensId.FIND_ROOT -> {
                 val expr = (a.parsed as ParsedInput.Expression).expr
                 val solved = LinearSolver.solve(expr, Expr.Num(Rational.ZERO), ev)
                 LensContent.Steps(solved.steps)
             }
-            LensId.CHECK -> {
+            LensId.CHECK -> if (a.parsed is ParsedInput.System) checkSystem(a.parsed) else {
                 val eq = a.parsed as ParsedInput.Equation
                 val x = requireNotNull(v)
                 val withX = Evaluator(angleUnit, known + ("x" to x))
@@ -251,6 +287,18 @@ class SmartCalculator(
                 LensContent.Facts(listOf("Count" to divs.size.toString(), "Divisors" to shown))
             }
         }
+    }
+
+    private fun checkSystem(p: ParsedInput.System): LensContent {
+        val s = solveSystem(p).solution as SystemSolution.Unique
+        val withValues = Evaluator(angleUnit, known + s.values)
+        val rows = p.equations.mapIndexed { i, eq ->
+            val l = withValues.eval(eq.left)
+            val r = withValues.eval(eq.right)
+            val mark = if (valuesEqual(l, r)) "✓" else "✗"
+            "Equation ${i + 1}" to "${NumberFormat.exact(l)} = ${NumberFormat.exact(r)} $mark"
+        }
+        return LensContent.Facts(listOf("Insert" to s.values.entries.joinToString(", ") { "${it.key} = ${NumberFormat.exact(it.value)}" }) + rows)
     }
 
     private fun decimalText(v: Value): String =
