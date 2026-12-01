@@ -64,7 +64,20 @@ class AlgebraTest {
         val steps = solve("x^2 - 4x + 3 = 0").steps
         assertTrue(steps.any { it.math == "D = (−4)^2 − 4 × 1 × 3 = 4" }, steps.toString())
         val de = I18n.with(Language.DE) { solve("x^2 - 4x + 3 = 0").steps }
-        assertTrue(de.any { it.explanation.startsWith("abc-Formel") })
+        assertTrue(de.any { it.explanation == "pq-Formel mit p = −4, q = 3" }, de.toString())
+        assertTrue(de.any { it.math == "D = (p/2)^2 − q = (−2)^2 − 3 = 1" }, de.toString())
+    }
+
+    @Test
+    fun germanStepsUseThePqFormula() {
+        val de = I18n.with(Language.DE) { solve("2x^2 + 3x - 1 = 0") }
+        val en = solve("2x^2 + 3x - 1 = 0")
+        assertEquals("Durch 2 teilen, um die Normalform zu erhalten", de.steps[1].explanation, de.steps.toString())
+        assertEquals("x^2 + (3/2)x − 1/2 = 0", de.steps[1].math)
+        assertTrue(de.steps.any { it.math == "D = (p/2)^2 − q = (3/4)^2 − (−1/2) = 17/16" }, de.steps.toString())
+        assertTrue(de.steps.any { it.math == "x = −3/4 ± √(17/16)" }, de.steps.toString())
+        assertEquals(en.roots.map { it.text }, de.roots.map { it.text })
+        assertEquals("x₁ = (−3 − √17)/4; x₂ = (−3 + √17)/4", I18n.with(Language.DE) { de.answer() })
     }
 
     @Test
