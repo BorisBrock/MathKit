@@ -1,0 +1,182 @@
+package io.github.borisbrock.mathkit.ui.calculate
+
+import androidx.lifecycle.ViewModel
+import io.github.borisbrock.mathkit.core.Analysis
+import io.github.borisbrock.mathkit.core.AngleUnit
+import io.github.borisbrock.mathkit.core.CalcResult
+import io.github.borisbrock.mathkit.core.LensContent
+import io.github.borisbrock.mathkit.core.LensId
+import io.github.borisbrock.mathkit.core.SmartCalculator
+import io.github.borisbrock.mathkit.core.Value
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+data class HistoryEntry(val id: Long, val input: String, val answer: String)
+
+/** A confirmed result on the result card. */
+data class ResultCard(
+    val analysis: Analysis,
+    val showAlternate: Boolean = false,
+    val openLens: LensId? = null,
+    val lensContent: LensContent? = null,
+)
+
+data class CalculatorUiState(
+    val input: String = "",
+    val cursor: Int = 0,
+    val preview: String? = null,
+    val result: ResultCard? = null,
+    val error: String? = null,
+    val angleUnit: AngleUnit = AngleUnit.DEGREES,
+    val history: List<HistoryEntry> = emptyList(),
+)
+
+sealed interface KeyAction {
+    data class Insert(val text: String) : KeyAction
+    data object Backspace : KeyAction
+    data object Clear : KeyAction
+    data object Evaluate : KeyAction
+    data object CursorLeft : KeyAction
+    data object CursorRight : KeyAction
+}
+
+/**
+ * State holder for the Calculate tab. History lives here for now and is shown
+ * on the Notebook tab; it moves to Room storage in a later step.
+ */
+class CalculatorViewModel : ViewModel() {
+
+    private val _state = MutableStateFlow(CalculatorUiState())
+    val state: StateFlow<CalculatorUiState> = _state.asStateFlow()
+
+    private var ans: Value? = null
+    private var nextId = 1L
+
+    private fun calculator(unit: AngleUnit = _state.value.angleUnit) = SmartCalculator(unit, ans)
+
+    fun onKey(action: KeyAction) {
+        when (action) {
+            is KeyAction.Insert -> insert(action.text)
+            KeyAction.Backspace -> edit { input, cursor ->
+                if (cursor == 0) input to 0
+                else input.removeRange(deleteStart(input, cursor), cursor) to deleteStart(input, cursor)
+            }
+            KeyAction.Clear -> _state.update { it.copy(input = "", cursor = 0, preview = null, result = null, error = null) }
+            KeyAction.CursorLeft -> moveCursor(-1)
+            KeyAction.CursorRight -> moveCursor(+1)
+            KeyAction.Evaluate -> evaluate()
+        }
+    }
+
+    fun toggleAngleUnit() {
+        _state.update {
+            val unit = if (it.angleUnit == AngleUnit.DEGREES) AngleUnit.RADIANS else AngleUnit.DEGREES
+            it.copy(angleUnit = unit, preview = calculator(unit).preview(it.input))
+        }
+    }
+
+    /** Taps on the result switch between exact and decimal form. */
+    fun toggleResultForm() {
+        _state.update { s ->
+            val card = s.result ?: return@update s
+            if (card.analysis.alternateAnswer == null) s
+            else s.copy(result = card.copy(showAlternate = !card.showAlternate))
+        }
+    }
+
+    fun onLens(id: LensId) {
+        _state.update { s ->
+            val card = s.result ?: return@update s
+            if (card.openLens == id) {
+                s.copy(result = card.copy(openLens = null, lensContent = null))
+            } else {
+                val content = calculator().lens(card.analysis, id)
+                s.copy(result = card.copy(openLens = id, lensContent = content))
+            }
+        }
+    }
+
+    /** Puts an earlier input back into the calculator, for example from the Notebook. */
+    fun reuse(entry: HistoryEntry) {
+        _state.update {
+            it.copy(
+                input = entry.input,
+                cursor = entry.input.length,
+                result = null,
+                error = null,
+                preview = calculator().preview(entry.input),
+            )
+        }
+    }
+
+    fun clearHistory() = _state.update { it.copy(history = emptyList()) }
+
+    private fun insert(text: String) {
+        val s = _state.value
+        if (s.result != null) {
+            // After a result, an operator continues from the answer; anything else starts fresh.
+            val continues = text.first() in "+−×÷^!%" || text == "/"
+            val start = if (continues) "ans" else ""
+            setInput(start + text, (start + text).length)
+            return
+        }
+        edit { input, cursor -> input.substring(0, cursor) + text + input.substring(cursor) to cursor + text.length }
+    }
+
+    private fun edit(change: (String, Int) -> Pair<String, Int>) {
+        val s = _state.value
+        val (input, cursor) = change(s.input, s.cursor.coerceIn(0, s.input.length))
+        setInput(input, cursor)
+    }
+
+    private fun setInput(input: String, cursor: Int) {
+        _state.update {
+            it.copy(
+                input = input,
+                cursor = cursor,
+                result = null,
+                error = null,
+                preview = calculator().preview(input),
+            )
+        }
+    }
+
+    private fun moveCursor(delta: Int) {
+        _state.update { s ->
+            if (s.result != null) return@update s
+            s.copy(cursor = (s.cursor + delta).coerceIn(0, s.input.length))
+        }
+    }
+
+    private fun evaluate() {
+        val s = _state.value
+        if (s.input.isBlank() || s.result != null) return
+        when (val r = calculator().analyze(s.input)) {
+            is CalcResult.Ok -> {
+                r.analysis.value?.let { ans = it }
+                val entry = HistoryEntry(nextId++, s.input, r.analysis.answer)
+                _state.update {
+                    it.copy(result = ResultCard(r.analysis), error = null, preview = null, history = listOf(entry) + it.history)
+                }
+            }
+            is CalcResult.Error -> _state.update { it.copy(error = r.message, result = null) }
+        }
+    }
+
+    /** Deletes whole function names like "sin(" in one step. */
+    private fun deleteStart(input: String, cursor: Int): Int {
+        val before = input.substring(0, cursor)
+        for (token in MULTI_CHAR_TOKENS) {
+            if (before.endsWith(token)) return cursor - token.length
+        }
+        return cursor - 1
+    }
+
+    companion object {
+        private val MULTI_CHAR_TOKENS = listOf(
+            "asin(", "acos(", "atan(", "sqrt(", "sin(", "cos(", "tan(", "log(", "exp(", "abs(", "ln(", "ans",
+        )
+    }
+}

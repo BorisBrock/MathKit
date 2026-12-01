@@ -1,0 +1,42 @@
+# MathKit
+
+An offline-first Android "super calculator" for school and university that feels as simple as a basic calculator.
+
+**One smart input, many lenses.** Type any math and MathKit recognises what it is: a fraction sum, an equation, a whole number. The answer comes with up to three fitting next steps, such as *Show steps*, *Solve with steps*, *Check* or *Prime factors*. Everything else will live one tap away in the Tools tab, never on the main screen.
+
+## Status
+
+Early MVP (phase 1 of the plan). Working today:
+
+- Smart input with live preview and a result card with lens chips
+- Exact arithmetic with fractions and arbitrary precision (`0.1 + 0.2` is exactly `0.3`, `1/3 + 1/3 + 1/3` is `1`)
+- Fraction arithmetic with step-by-step explanations
+- Linear equations in `x`, solved with steps and a check
+- Whole-number lenses: prime factors, binary/octal/hex, divisors
+- Scientific functions (degrees and radians), powers, roots, factorial, percent, `ans`
+- Four tabs: Calculate, Graph, Tools, Notebook (session history); Graph and Tools are placeholders for now
+- Dark mode, no network permission
+
+Next up: simple 2D graphs, persistent Notebook with variables, a 2D math renderer, and systems of linear equations.
+
+## Project layout
+
+| Module | What it holds |
+| --- | --- |
+| `core-math` | Pure Kotlin math engine: parser, exact rationals, evaluator, step generators, smart input analysis. No Android dependencies, tested with plain JVM tests. |
+| `app` | The Android app: Jetpack Compose UI with Material 3. |
+
+## Building
+
+Requirements: JDK 17 or newer and the Android SDK (Android Studio sets this up).
+
+```sh
+./gradlew :core-math:test      # math engine tests, no Android SDK needed
+./gradlew :app:assembleDebug   # debug APK in app/build/outputs/apk/debug/
+```
+
+Every push and pull request is built by GitHub Actions, which also uploads the debug APK as an artifact.
+
+## Licence
+
+MathKit is free software, licensed under the [GNU General Public License v3.0](LICENSE). The GPL keeps the door open for a GPL-licensed symbolic math engine (such as Symja) in later phases.

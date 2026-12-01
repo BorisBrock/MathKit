@@ -1,0 +1,248 @@
+package io.github.borisbrock.mathkit.core
+
+import java.math.BigInteger
+
+/** What the smart input recognised. */
+enum class InputKind(val label: String) {
+    INTEGER("Whole number"),
+    FRACTION("Fraction"),
+    NUMBER("Calculation"),
+    EQUATION("Equation in x"),
+    EXPRESSION_IN_X("Expression in x"),
+}
+
+/** A "lens": one of the next steps offered under a result. */
+enum class LensId(val label: String) {
+    STEPS("Show steps"),
+    SOLVE_STEPS("Solve with steps"),
+    CHECK("Check"),
+    FIND_ROOT("Find root"),
+    DECIMAL("As decimal"),
+    FRACTION("As fraction"),
+    MIXED("Mixed number"),
+    PRIME_FACTORS("Prime factors"),
+    BASES("Binary/hex"),
+    DIVISORS("Divisors"),
+}
+
+sealed interface LensContent {
+    data class Steps(val steps: List<Step>) : LensContent
+    data class Facts(val rows: List<Pair<String, String>>) : LensContent
+}
+
+/** A successful analysis of one input. */
+class Analysis internal constructor(
+    val input: String,
+    val kind: InputKind,
+    /** The main answer as shown in large type, for example "7/12" or "x = 4". */
+    val answer: String,
+    /** The other form of the answer that a tap on the result switches to, if any. */
+    val alternateAnswer: String?,
+    /** The numeric value that becomes `ans`, if this result has one. */
+    val value: Value?,
+    /** At most [SmartCalculator.MAX_LENSES] lenses, the most useful first. */
+    val lenses: List<LensId>,
+    internal val parsed: ParsedInput,
+    internal val evaluator: Evaluator,
+)
+
+sealed interface CalcResult {
+    data class Ok(val analysis: Analysis) : CalcResult
+    data class Error(val message: String) : CalcResult
+}
+
+/**
+ * The brain behind the single smart input: parses what the user typed,
+ * recognises what it is, computes the answer, and picks the lenses that fit.
+ */
+class SmartCalculator(
+    private val angleUnit: AngleUnit = AngleUnit.DEGREES,
+    private val ans: Value? = null,
+) {
+
+    private val evaluator = Evaluator(angleUnit, buildMap { ans?.let { put("ans", it) } })
+
+    fun analyze(input: String): CalcResult = try {
+        CalcResult.Ok(analyzeOrThrow(input.trim()))
+    } catch (e: MathError) {
+        CalcResult.Error(e.message ?: "Cannot calculate this")
+    } catch (e: ArithmeticException) {
+        CalcResult.Error("Cannot calculate this")
+    } catch (e: StackOverflowError) {
+        CalcResult.Error("Input is nested too deeply")
+    }
+
+    /** A quiet live result while typing: the answer, or null when the input is not complete yet. */
+    fun preview(input: String): String? {
+        if (input.isBlank()) return null
+        val result = analyze(input) as? CalcResult.Ok ?: return null
+        val a = result.analysis
+        // Do not echo a plain number back as its own preview.
+        if (a.kind == InputKind.INTEGER && a.answer == input.trim()) return null
+        return a.answer
+    }
+
+    private fun analyzeOrThrow(input: String): Analysis {
+        val parsed = Parser.parse(input)
+        val vars = when (parsed) {
+            is ParsedInput.Expression -> parsed.expr.variables()
+            is ParsedInput.Equation -> parsed.left.variables() + parsed.right.variables()
+        }
+        (vars - "x" - "ans").firstOrNull()?.let {
+            throw MathError("Unknown variable $it. Use x for equations.")
+        }
+        return when (parsed) {
+            is ParsedInput.Equation -> equation(input, parsed)
+            is ParsedInput.Expression ->
+                if ("x" in vars) expressionInX(input, parsed) else number(input, parsed)
+        }
+    }
+
+    private fun number(input: String, parsed: ParsedInput.Expression): Analysis {
+        val v = evaluator.eval(parsed.expr)
+        val canSteps = FractionSteps.canExplain(parsed.expr)
+        val typedDecimals = input.contains('.')
+        return when {
+            v is Value.Exact && v.r.isInteger -> {
+                val lenses = buildList {
+                    if (canSteps) add(LensId.STEPS)
+                    if (v.r.num.abs() >= BigInteger.valueOf(2) && NumberTheory.primeFactors(v.r.num) != null) {
+                        add(LensId.PRIME_FACTORS)
+                    }
+                    add(LensId.BASES)
+                    if (NumberTheory.divisors(v.r.num) != null) add(LensId.DIVISORS)
+                }
+                Analysis(input, InputKind.INTEGER, NumberFormat.exact(v), null, v, lenses.take(MAX_LENSES), parsed, evaluator)
+            }
+            v is Value.Exact -> {
+                val exact = NumberFormat.fraction(v.r)
+                val decimal = decimalText(v)
+                val big = v.r.abs() > Rational.ONE
+                if (typedDecimals) {
+                    val lenses = listOfNotNull(LensId.FRACTION, LensId.MIXED.takeIf { big })
+                    Analysis(input, InputKind.NUMBER, decimal, exact, v, lenses, parsed, evaluator)
+                } else {
+                    val lenses = listOfNotNull(LensId.STEPS.takeIf { canSteps }, LensId.DECIMAL, LensId.MIXED.takeIf { big })
+                    Analysis(input, InputKind.FRACTION, exact, decimal, v, lenses.take(MAX_LENSES), parsed, evaluator)
+                }
+            }
+            else -> Analysis(input, InputKind.NUMBER, decimalText(v), null, v, emptyList(), parsed, evaluator)
+        }
+    }
+
+    private fun equation(input: String, parsed: ParsedInput.Equation): Analysis {
+        if (!parsed.left.uses("x") && !parsed.right.uses("x")) {
+            val l = evaluator.eval(parsed.left)
+            val r = evaluator.eval(parsed.right)
+            val equal = valuesEqual(l, r)
+            val text = if (equal) "True" else "False"
+            return Analysis(input, InputKind.EQUATION, text, null, null, emptyList(), parsed, evaluator)
+        }
+        val solved = solveOrExplain(parsed.left, parsed.right)
+        return when (val s = solved.solution) {
+            is LinearSolution.Unique -> {
+                val lenses = listOfNotNull(
+                    LensId.SOLVE_STEPS,
+                    LensId.CHECK,
+                    LensId.DECIMAL.takeIf { s.x is Value.Exact && !(s.x as Value.Exact).r.isInteger },
+                )
+                val alt = if (s.x is Value.Exact && !s.x.r.isInteger) "x = " + decimalText(s.x) else null
+                Analysis(input, InputKind.EQUATION, "x = " + NumberFormat.exact(s.x), alt, s.x, lenses, parsed, evaluator)
+            }
+            LinearSolution.None ->
+                Analysis(input, InputKind.EQUATION, "No solution", null, null, listOf(LensId.SOLVE_STEPS), parsed, evaluator)
+            LinearSolution.All ->
+                Analysis(input, InputKind.EQUATION, "Every x is a solution", null, null, listOf(LensId.SOLVE_STEPS), parsed, evaluator)
+        }
+    }
+
+    private fun expressionInX(input: String, parsed: ParsedInput.Expression): Analysis {
+        val form = try {
+            Linearizer(evaluator).linearize(parsed.expr)
+        } catch (e: NotLinearException) {
+            throw MathError(NOT_LINEAR_YET)
+        }
+        val lenses = if (form.hasX) listOf(LensId.FIND_ROOT) else emptyList()
+        return Analysis(input, InputKind.EXPRESSION_IN_X, form.format(), null, null, lenses, parsed, evaluator)
+    }
+
+    private fun solveOrExplain(left: Expr, right: Expr): SolvedEquation = try {
+        LinearSolver.solve(left, right, evaluator)
+    } catch (e: NotLinearException) {
+        throw MathError(NOT_LINEAR_YET)
+    }
+
+    /** Computes what a lens shows. Lenses are computed lazily, only when tapped. */
+    fun lens(analysis: Analysis, id: LensId): LensContent = try {
+        lensOrThrow(analysis, id)
+    } catch (e: MathError) {
+        LensContent.Facts(listOf("" to (e.message ?: "Not available")))
+    }
+
+    private fun lensOrThrow(a: Analysis, id: LensId): LensContent {
+        val ev = a.evaluator
+        val v = a.value
+        return when (id) {
+            LensId.STEPS -> LensContent.Steps(FractionSteps.explain((a.parsed as ParsedInput.Expression).expr))
+            LensId.SOLVE_STEPS -> {
+                val eq = a.parsed as ParsedInput.Equation
+                LensContent.Steps(LinearSolver.solve(eq.left, eq.right, ev).steps)
+            }
+            LensId.FIND_ROOT -> {
+                val expr = (a.parsed as ParsedInput.Expression).expr
+                val solved = LinearSolver.solve(expr, Expr.Num(Rational.ZERO), ev)
+                LensContent.Steps(solved.steps)
+            }
+            LensId.CHECK -> {
+                val eq = a.parsed as ParsedInput.Equation
+                val x = requireNotNull(v)
+                val withX = Evaluator(angleUnit, buildMap { ans?.let { put("ans", it) }; put("x", x) })
+                val l = withX.eval(eq.left)
+                val r = withX.eval(eq.right)
+                val ok = valuesEqual(l, r)
+                LensContent.Facts(
+                    listOf(
+                        "Insert" to "x = " + NumberFormat.exact(x),
+                        "Left side" to NumberFormat.exact(l),
+                        "Right side" to NumberFormat.exact(r),
+                        "Result" to if (ok) "Both sides are equal ✓" else "The sides differ",
+                    )
+                )
+            }
+            LensId.DECIMAL -> LensContent.Facts(listOf("Decimal" to decimalText(requireNotNull(v))))
+            LensId.FRACTION -> LensContent.Facts(listOf("Fraction" to NumberFormat.exact(requireNotNull(v))))
+            LensId.MIXED -> LensContent.Facts(listOf("Mixed number" to NumberFormat.mixed((v as Value.Exact).r)))
+            LensId.PRIME_FACTORS -> {
+                val n = (v as Value.Exact).r.num
+                val factors = NumberTheory.primeFactors(n) ?: throw MathError("Too large to factor quickly")
+                val text = NumberTheory.formatFactors(factors)
+                val isPrime = factors.size == 1 && factors[0].second == 1
+                val sign = if (n.signum() < 0) "−1 × " else ""
+                LensContent.Facts(
+                    listOf("Prime factors" to sign + text) +
+                        if (isPrime && n.signum() > 0) listOf("" to "$n is a prime number") else emptyList()
+                )
+            }
+            LensId.BASES -> LensContent.Facts(NumberTheory.bases((v as Value.Exact).r.num))
+            LensId.DIVISORS -> {
+                val divs = NumberTheory.divisors((v as Value.Exact).r.num) ?: throw MathError("Too large to list divisors")
+                val shown = if (divs.size > MAX_DIVISORS_SHOWN) divs.take(MAX_DIVISORS_SHOWN).joinToString(", ") + ", …"
+                else divs.joinToString(", ")
+                LensContent.Facts(listOf("Count" to divs.size.toString(), "Divisors" to shown))
+            }
+        }
+    }
+
+    private fun decimalText(v: Value): String =
+        (if (NumberFormat.isDecimalRounded(v)) "≈ " else "") + NumberFormat.decimal(v)
+
+    private fun valuesEqual(l: Value, r: Value): Boolean =
+        if (l is Value.Exact && r is Value.Exact) l == r
+        else Math.abs(l.toDouble() - r.toDouble()) <= 1e-9 * maxOf(1.0, Math.abs(l.toDouble()), Math.abs(r.toDouble()))
+
+    companion object {
+        const val MAX_LENSES = 3
+        private const val MAX_DIVISORS_SHOWN = 60
+        const val NOT_LINEAR_YET = "Only linear equations in x are supported so far. Quadratics and graphs come next."
+    }
+}
