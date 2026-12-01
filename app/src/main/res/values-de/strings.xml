@@ -37,6 +37,7 @@
     <string name="lens_prime_factors">Primfaktoren</string>
     <string name="lens_bases">Binär/Hex</string>
     <string name="lens_divisors">Teiler</string>
+    <string name="lens_open_tool">%1$s öffnen</string>
 
     <!-- Key descriptions for screen readers -->
     <string name="key_clear">Löschen</string>
@@ -69,8 +70,31 @@
     <string name="graph_remove">Entfernen</string>
     <string name="graph_too_many">Höchstens %1$d Funktionen gleichzeitig. Zuerst eine entfernen.</string>
 
+
+    <string name="action_back">Zurück</string>
+    <string name="action_use_in_calculator">In den Rechner</string>
+
     <!-- Tools tab -->
-    <string name="tools_coming_soon">Durchsuchbare Werkzeuge für Algebra, Geometrie, Analysis, Einheiten und mehr kommen in Phase 2.</string>
+    <string name="tools_search">Werkzeuge suchen, z. B. ggT oder Primzahl</string>
+    <string name="tools_search_clear">Suche löschen</string>
+    <string name="tools_no_match">Kein Werkzeug passt zu „%1$s“.</string>
+    <string name="tool_steps">Rechenweg</string>
+    <string name="tool_cannot_calculate">Das lässt sich nicht berechnen</string>
+    <string name="category_algebra">Algebra</string>
+    <string name="category_geometry">Geometrie</string>
+    <string name="category_calculus">Analysis</string>
+    <string name="category_numbers">Zahlen</string>
+    <string name="category_units">Einheiten</string>
+    <string name="category_graphs">Graphen</string>
+
+    <string name="tool_gcd_title">ggT und kgV</string>
+    <string name="tool_gcd_subtitle">Größter gemeinsamer Teiler und kleinstes gemeinsames Vielfaches</string>
+    <string name="tool_gcd_keywords">ggt,kgv,größter gemeinsamer teiler,kleinstes gemeinsames vielfaches,hauptnenner,euklid,euklidischer algorithmus,brüche kürzen</string>
+    <string name="tool_gcd_input">Ganze Zahlen, durch Kommas getrennt</string>
+    <string name="tool_primes_title">Primfaktoren</string>
+    <string name="tool_primes_subtitle">Eine Zahl in Primzahlen zerlegen</string>
+    <string name="tool_primes_keywords">primfaktorzerlegung,zerlegen,primzahl,primzahlen,teiler,faktorisieren</string>
+    <string name="tool_primes_input">Ganze Zahl</string>
 
     <!-- Notebook tab -->
     <string name="notebook_history">Verlauf</string>
