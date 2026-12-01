@@ -8,7 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,7 +26,12 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,17 +65,27 @@ fun ToolsScreen(
     onUseInCalculator: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (open != null) {
-        BackHandler { onOpen(null) }
+    if (open != null) BackHandler { onOpen(null) }
+    // A tool slides in a little from the side and fades; going back reverses it.
+    AnimatedContent(
+        targetState = open,
+        transitionSpec = {
+            val forward = targetState != null
+            val dx = { full: Int -> if (forward) full / 8 else -full / 8 }
+            (slideInHorizontally(tween(220)) { dx(it) } + fadeIn(tween(220))) togetherWith fadeOut(tween(120))
+        },
         // The modifier carries the Scaffold padding: without it the tool's top bar sits under the status bar.
-        Box(modifier) {
-            key(open) {
-                ToolContent(open, onBack = { onOpen(null) }, onUseInCalculator = onUseInCalculator)
+        modifier = modifier,
+        label = "tool",
+    ) { request ->
+        if (request != null) {
+            key(request) {
+                ToolContent(request, onBack = { onOpen(null) }, onUseInCalculator = onUseInCalculator)
             }
+        } else {
+            ToolsHub(onPick = { onOpen(ToolRequest(it)) })
         }
-        return
     }
-    ToolsHub(onPick = { onOpen(ToolRequest(it)) }, modifier)
 }
 
 @Composable
@@ -98,11 +118,19 @@ private fun ToolsHub(onPick: (ToolId) -> Unit, modifier: Modifier = Modifier) {
     val found = remember(query, entries) { ToolSearch.search(entries, query).map(ToolCatalog::info) }
 
     Column(modifier.fillMaxSize().readableWidth()) {
-        OutlinedTextField(
+        // A filled, rounded search bar: quieter than an outlined field and easy to spot.
+        TextField(
             value = query,
             onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
             singleLine = true,
+            shape = RoundedCornerShape(28.dp),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+            ),
             placeholder = { Text(stringResource(R.string.tools_search)) },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             trailingIcon = if (query.isNotEmpty()) {
@@ -156,7 +184,12 @@ private fun ToolRow(tool: ToolInfo, onPick: (ToolId) -> Unit) {
         Modifier.fillMaxWidth().clickable { onPick(tool.id) }.padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(tool.category.icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
+        Box(
+            Modifier.size(40.dp).background(colors.primaryContainer.copy(alpha = 0.6f), RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(tool.category.icon, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(22.dp))
+        }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(tool.title), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)

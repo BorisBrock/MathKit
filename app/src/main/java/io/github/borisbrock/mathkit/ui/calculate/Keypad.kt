@@ -4,6 +4,15 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.res.stringResource
 import io.github.borisbrock.mathkit.R
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -132,6 +141,11 @@ private fun KeyButton(key: Key, onKey: (KeyAction) -> Unit, modifier: Modifier =
     val isDecimalKey = key.action == KeyAction.Insert(".")
     val label = if (isDecimalKey) stringResource(R.string.decimal_separator) else key.label
     val action = if (isDecimalKey) KeyAction.Insert(label) else key.action
+    // Keys give way a little and round off while pressed, like a physical button.
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.94f else 1f, spring(stiffness = Spring.StiffnessHigh), label = "keyScale")
+    val corner by animateDpAsState(if (pressed) 28.dp else 16.dp, spring(stiffness = Spring.StiffnessHigh), label = "keyCorner")
     Surface(
         onClick = {
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -139,8 +153,13 @@ private fun KeyButton(key: Key, onKey: (KeyAction) -> Unit, modifier: Modifier =
         },
         modifier = modifier
             .padding(3.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .semantics { description?.let { contentDescription = it } },
-        shape = RoundedCornerShape(16.dp),
+        interactionSource = interaction,
+        shape = RoundedCornerShape(corner),
         color = container,
         contentColor = content,
         shadowElevation = 0.dp,
