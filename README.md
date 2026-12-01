@@ -13,11 +13,12 @@ Early MVP (phase 1 of the plan). Working today:
 - Fraction arithmetic with step-by-step explanations
 - Linear equations in `x`, solved with steps and a check
 - Whole-number lenses: prime factors, binary/octal/hex, divisors
+- 2D graphs: a Graph lens on any expression in `x` (and "Graph both sides" on equations), pan and pinch-zoom, up to six functions in colour-blind-safe colours, asymptotes and undefined regions drawn correctly
 - Scientific functions (degrees and radians), powers, roots, factorial, percent, `ans`
-- Four tabs: Calculate, Graph, Tools, Notebook (session history); Graph and Tools are placeholders for now
+- Four tabs: Calculate, Graph, Tools, Notebook (session history); Tools is a placeholder for now
 - Dark mode, no network permission
 
-Next up: simple 2D graphs, persistent Notebook with variables, a 2D math renderer, and systems of linear equations.
+Next up: persistent Notebook with variables, a 2D math renderer, and systems of linear equations.
 
 ## Project layout
 

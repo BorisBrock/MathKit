@@ -9,12 +9,19 @@ enum class InputKind(val label: String) {
     NUMBER("Calculation"),
     EQUATION("Equation in x"),
     EXPRESSION_IN_X("Expression in x"),
+    FUNCTION("Function of x"),
 }
 
-/** A "lens": one of the next steps offered under a result. */
-enum class LensId(val label: String) {
+/**
+ * A "lens": one of the next steps offered under a result. Lenses that
+ * [opensGraph] are handled by the app (they open the Graph tab); the others
+ * show their content under the result, see [SmartCalculator.lens].
+ */
+enum class LensId(val label: String, val opensGraph: Boolean = false) {
     STEPS("Show steps"),
     SOLVE_STEPS("Solve with steps"),
+    GRAPH("Graph", opensGraph = true),
+    GRAPH_BOTH("Graph both sides", opensGraph = true),
     CHECK("Check"),
     FIND_ROOT("Find root"),
     DECIMAL("As decimal"),
@@ -77,8 +84,9 @@ class SmartCalculator(
         if (input.isBlank()) return null
         val result = analyze(input) as? CalcResult.Ok ?: return null
         val a = result.analysis
-        // Do not echo a plain number back as its own preview.
+        // Do not echo a plain number or a function back as its own preview.
         if (a.kind == InputKind.INTEGER && a.answer == input.trim()) return null
+        if (a.kind == InputKind.FUNCTION) return null
         return a.answer
     }
 
@@ -138,21 +146,22 @@ class SmartCalculator(
             val text = if (equal) "True" else "False"
             return Analysis(input, InputKind.EQUATION, text, null, null, emptyList(), parsed, evaluator)
         }
-        val solved = solveOrExplain(parsed.left, parsed.right)
+        val solved = try {
+            LinearSolver.solve(parsed.left, parsed.right, evaluator)
+        } catch (e: NotLinearException) {
+            // No exact solver for this yet, but the graph shows where both sides meet.
+            return Analysis(input, InputKind.EQUATION, "No exact solver yet", null, null, listOf(LensId.GRAPH_BOTH), parsed, evaluator)
+        }
         return when (val s = solved.solution) {
             is LinearSolution.Unique -> {
-                val lenses = listOfNotNull(
-                    LensId.SOLVE_STEPS,
-                    LensId.CHECK,
-                    LensId.DECIMAL.takeIf { s.x is Value.Exact && !(s.x as Value.Exact).r.isInteger },
-                )
+                val lenses = listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH, LensId.CHECK)
                 val alt = if (s.x is Value.Exact && !s.x.r.isInteger) "x = " + decimalText(s.x) else null
                 Analysis(input, InputKind.EQUATION, "x = " + NumberFormat.exact(s.x), alt, s.x, lenses, parsed, evaluator)
             }
             LinearSolution.None ->
-                Analysis(input, InputKind.EQUATION, "No solution", null, null, listOf(LensId.SOLVE_STEPS), parsed, evaluator)
+                Analysis(input, InputKind.EQUATION, "No solution", null, null, listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH), parsed, evaluator)
             LinearSolution.All ->
-                Analysis(input, InputKind.EQUATION, "Every x is a solution", null, null, listOf(LensId.SOLVE_STEPS), parsed, evaluator)
+                Analysis(input, InputKind.EQUATION, "Every x is a solution", null, null, listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH), parsed, evaluator)
         }
     }
 
@@ -160,16 +169,18 @@ class SmartCalculator(
         val form = try {
             Linearizer(evaluator).linearize(parsed.expr)
         } catch (e: NotLinearException) {
-            throw MathError(NOT_LINEAR_YET)
+            // Anything else in x is a function to graph; factoring and roots come with the algebra tools.
+            val text = "y = " + Printer.print(parsed.expr)
+            return Analysis(input, InputKind.FUNCTION, text, null, null, listOf(LensId.GRAPH), parsed, evaluator)
         }
-        val lenses = if (form.hasX) listOf(LensId.FIND_ROOT) else emptyList()
+        val lenses = if (form.hasX) listOf(LensId.GRAPH, LensId.FIND_ROOT) else listOf(LensId.GRAPH)
         return Analysis(input, InputKind.EXPRESSION_IN_X, form.format(), null, null, lenses, parsed, evaluator)
     }
 
-    private fun solveOrExplain(left: Expr, right: Expr): SolvedEquation = try {
-        LinearSolver.solve(left, right, evaluator)
-    } catch (e: NotLinearException) {
-        throw MathError(NOT_LINEAR_YET)
+    /** The functions a graph lens plots: the expression itself, or both sides of an equation. */
+    fun graphFunctions(analysis: Analysis): List<PlotFunction> = when (val p = analysis.parsed) {
+        is ParsedInput.Expression -> listOf(PlotFunction.of(p.expr, ans))
+        is ParsedInput.Equation -> listOf(PlotFunction.of(p.left, ans), PlotFunction.of(p.right, ans))
     }
 
     /** Computes what a lens shows. Lenses are computed lazily, only when tapped. */
@@ -183,6 +194,8 @@ class SmartCalculator(
         val ev = a.evaluator
         val v = a.value
         return when (id) {
+            LensId.GRAPH, LensId.GRAPH_BOTH ->
+                LensContent.Facts(listOf("" to "Opens on the Graph tab"))
             LensId.STEPS -> LensContent.Steps(FractionSteps.explain((a.parsed as ParsedInput.Expression).expr))
             LensId.SOLVE_STEPS -> {
                 val eq = a.parsed as ParsedInput.Equation
@@ -243,6 +256,5 @@ class SmartCalculator(
     companion object {
         const val MAX_LENSES = 3
         private const val MAX_DIVISORS_SHOWN = 60
-        const val NOT_LINEAR_YET = "Only linear equations in x are supported so far. Quadratics and graphs come next."
     }
 }

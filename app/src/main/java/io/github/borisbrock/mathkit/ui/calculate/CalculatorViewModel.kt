@@ -6,6 +6,7 @@ import io.github.borisbrock.mathkit.core.AngleUnit
 import io.github.borisbrock.mathkit.core.CalcResult
 import io.github.borisbrock.mathkit.core.LensContent
 import io.github.borisbrock.mathkit.core.LensId
+import io.github.borisbrock.mathkit.core.PlotFunction
 import io.github.borisbrock.mathkit.core.SmartCalculator
 import io.github.borisbrock.mathkit.core.Value
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +19,8 @@ data class HistoryEntry(val id: Long, val input: String, val answer: String)
 /** A confirmed result on the result card. */
 data class ResultCard(
     val analysis: Analysis,
+    /** The value of `ans` when this result was computed, so lenses see the same `ans`. */
+    val ansBefore: Value?,
     val showAlternate: Boolean = false,
     val openLens: LensId? = null,
     val lensContent: LensContent? = null,
@@ -53,6 +56,9 @@ class CalculatorViewModel : ViewModel() {
 
     private var ans: Value? = null
     private var nextId = 1L
+
+    /** The latest answer, usable as `ans` in other tabs. */
+    val lastAnswer: Value? get() = ans
 
     private fun calculator(unit: AngleUnit = _state.value.angleUnit) = SmartCalculator(unit, ans)
 
@@ -92,7 +98,7 @@ class CalculatorViewModel : ViewModel() {
             if (card.openLens == id) {
                 s.copy(result = card.copy(openLens = null, lensContent = null))
             } else {
-                val content = calculator().lens(card.analysis, id)
+                val content = SmartCalculator(s.angleUnit, card.ansBefore).lens(card.analysis, id)
                 s.copy(result = card.copy(openLens = id, lensContent = content))
             }
         }
@@ -109,6 +115,13 @@ class CalculatorViewModel : ViewModel() {
                 preview = calculator().preview(entry.input),
             )
         }
+    }
+
+    /** The functions the current result's graph lens plots. */
+    fun graphFunctions(): List<PlotFunction> {
+        val s = _state.value
+        val card = s.result ?: return emptyList()
+        return SmartCalculator(s.angleUnit, card.ansBefore).graphFunctions(card.analysis)
     }
 
     fun clearHistory() = _state.update { it.copy(history = emptyList()) }
@@ -153,12 +166,13 @@ class CalculatorViewModel : ViewModel() {
     private fun evaluate() {
         val s = _state.value
         if (s.input.isBlank() || s.result != null) return
+        val ansBefore = ans
         when (val r = calculator().analyze(s.input)) {
             is CalcResult.Ok -> {
                 r.analysis.value?.let { ans = it }
                 val entry = HistoryEntry(nextId++, s.input, r.analysis.answer)
                 _state.update {
-                    it.copy(result = ResultCard(r.analysis), error = null, preview = null, history = listOf(entry) + it.history)
+                    it.copy(result = ResultCard(r.analysis, ansBefore), error = null, preview = null, history = listOf(entry) + it.history)
                 }
             }
             is CalcResult.Error -> _state.update { it.copy(error = r.message, result = null) }
