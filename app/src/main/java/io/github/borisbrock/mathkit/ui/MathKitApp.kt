@@ -4,6 +4,11 @@ import io.github.borisbrock.mathkit.R
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -118,8 +123,15 @@ fun MathKitApp(
                     Spacer(Modifier.weight(1f))
                 }
             }
-            val modifier = Modifier.weight(1f).fillMaxHeight()
-            if (showSettings) {
+            // A short fade between tabs and settings, so switching feels calm rather than abrupt.
+            AnimatedContent(
+                targetState = if (showSettings) null else tab,
+                transitionSpec = { fadeIn(tween(180, delayMillis = 60)) togetherWith fadeOut(tween(120)) },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                label = "screen",
+            ) { shown ->
+            val modifier = Modifier.fillMaxSize()
+            if (shown == null) {
                 SettingsScreen(
                     store = settingsStore,
                     angleUnit = state.angleUnit,
@@ -131,7 +143,7 @@ fun MathKitApp(
                     onBack = { showSettings = false },
                     modifier = modifier,
                 )
-            } else when (tab) {
+            } else when (shown) {
                 Tab.CALCULATE -> CalculateScreen(
                     state = state,
                     onKey = viewModel::onKey,
@@ -188,6 +200,7 @@ fun MathKitApp(
                     onDeleteVariable = viewModel::deleteVariable,
                     modifier = modifier,
                 )
+            }
             }
         }
     }
