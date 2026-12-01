@@ -45,6 +45,7 @@ enum class Fn(val id: String) {
 sealed interface ParsedInput {
     data class Expression(val expr: Expr) : ParsedInput
     data class Equation(val left: Expr, val right: Expr) : ParsedInput
+    data class System(val equations: List<Equation>) : ParsedInput
 }
 
 /** The set of variable names an expression uses. */

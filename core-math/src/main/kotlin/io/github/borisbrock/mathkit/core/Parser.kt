@@ -10,7 +10,21 @@ package io.github.borisbrock.mathkit.core
  */
 object Parser {
 
+    /**
+     * Parses one input. Several equations separated by `;` or line breaks
+     * form a [ParsedInput.System], for example `x + y = 5; x − y = 1`.
+     */
     fun parse(input: String): ParsedInput {
+        val parts = input.split(';', '\n').filter { it.isNotBlank() }
+        if (parts.size <= 1) return parseSingle(parts.firstOrNull() ?: "")
+        val equations = parts.mapIndexed { i, part ->
+            parseSingle(part) as? ParsedInput.Equation
+                ?: throw MathError("Part ${i + 1} is not an equation. Separate equations with ;")
+        }
+        return ParsedInput.System(equations)
+    }
+
+    private fun parseSingle(input: String): ParsedInput {
         val tokens = Lexer(input).tokenize()
         if (tokens.size == 1) throw MathError("Empty input")
         val p = TokenParser(tokens)
@@ -32,7 +46,7 @@ object Parser {
 
     fun parseExpression(input: String): Expr = when (val p = parse(input)) {
         is ParsedInput.Expression -> p.expr
-        is ParsedInput.Equation -> throw MathError("Expected an expression, not an equation")
+        is ParsedInput.Equation, is ParsedInput.System -> throw MathError("Expected an expression, not an equation")
     }
 }
 

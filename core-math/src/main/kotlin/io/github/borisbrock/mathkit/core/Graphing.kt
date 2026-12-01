@@ -12,10 +12,14 @@ import kotlin.math.pow
  * NaN where the function is undefined, so the plotter can leave gaps.
  * Graphs always use radians.
  */
-class PlotFunction private constructor(val expr: Expr, private val constants: Map<String, Double>) {
+class PlotFunction private constructor(
+    val expr: Expr,
+    private val constants: Map<String, Double>,
+    displayText: String?,
+) {
 
     /** The function as text, for example "x^2 − 4x + 3". */
-    val text: String = Printer.print(expr)
+    val text: String = displayText ?: Printer.print(expr)
 
     operator fun invoke(x: Double): Double = eval(expr, x)
 
@@ -92,8 +96,8 @@ class PlotFunction private constructor(val expr: Expr, private val constants: Ma
             return of(expr, known)
         }
 
-        fun of(expr: Expr, known: Map<String, Value> = emptyMap()) =
-            PlotFunction(expr, known.mapValues { it.value.toDouble() })
+        fun of(expr: Expr, known: Map<String, Value> = emptyMap(), text: String? = null) =
+            PlotFunction(expr, known.mapValues { it.value.toDouble() }, text)
 
         private val PREFIX = Regex("""^(y|f\s*\(\s*x\s*\))\s*=""", RegexOption.IGNORE_CASE)
     }

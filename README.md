@@ -12,14 +12,16 @@ Early MVP (phase 1 of the plan). Working today:
 - Exact arithmetic with fractions and arbitrary precision (`0.1 + 0.2` is exactly `0.3`, `1/3 + 1/3 + 1/3` is `1`)
 - Fraction arithmetic with step-by-step explanations
 - Linear equations in `x`, solved with steps and a check
+- Systems of linear equations in x, y and z (`x + y = 5; x − y = 1`), solved by elimination with steps, a check, and a graph of the lines
 - Whole-number lenses: prime factors, binary/octal/hex, divisors
 - 2D graphs: a Graph lens on any expression in `x` (and "Graph both sides" on equations), pan and pinch-zoom, up to six functions in colour-blind-safe colours, asymptotes and undefined regions drawn correctly
+- Keypad with three pages you swipe between: Basic, Scientific, and Letters (x, y, z, ; and variable letters)
 - Scientific functions (degrees and radians), powers, roots, factorial, percent, `ans`
 - Notebook: every calculation kept on the device and grouped by day; Store any result in a letter (a, b, c, …) and use it in any input, including graphs
 - Four tabs: Calculate, Graph, Tools, Notebook; Tools is a placeholder for now
 - Dark mode, no network permission
 
-Next up: systems of linear equations, then a 2D math renderer.
+Next up: a 2D math renderer, then phase 2 (Tools hub with search, more algebra, calculus, geometry, unit converter).
 
 ## Project layout
 
