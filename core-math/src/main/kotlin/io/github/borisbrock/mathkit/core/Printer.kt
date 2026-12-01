@@ -12,7 +12,7 @@ object Printer {
 private class ExprPrinter(private val slash: Boolean) {
 
     fun print(e: Expr, parentPrecedence: Int): String = when (e) {
-        is Expr.Num -> e.text
+        is Expr.Num -> localizeDecimals(e.text)
         is Expr.Const -> if (e.name == "pi") "π" else e.name
         is Expr.Var -> e.name
         is Expr.Neg -> wrap("−" + print(e.arg, 3), 3 < parentPrecedence)

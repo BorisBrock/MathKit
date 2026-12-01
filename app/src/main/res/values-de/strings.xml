@@ -56,6 +56,8 @@
     <string name="key_equals">Gleichheitszeichen</string>
     <string name="key_power">hoch</string>
     <string name="key_ans">vorheriges Ergebnis</string>
+    <string name="key_decimal_point">Dezimalkomma</string>
+    <string name="decimal_separator">,</string>
     <string name="key_pi">Pi</string>
     <string name="key_sqrt">Quadratwurzel</string>
     <string name="key_squared">zum Quadrat</string>

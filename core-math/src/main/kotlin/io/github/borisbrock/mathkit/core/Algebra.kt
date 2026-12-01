@@ -20,7 +20,7 @@ data class SolvedPolynomial(val solution: PolySolution, val steps: List<Step>) {
         is PolySolution.Roots -> when (s.roots.size) {
             0 -> noRealSolution()
             1 -> "x = " + s.roots[0].text
-            else -> s.roots.mapIndexed { i, r -> "x${subscript(i + 1)} = ${r.text}" }.joinToString(", ")
+            else -> s.roots.mapIndexed { i, r -> "x${subscript(i + 1)} = ${r.text}" }.joinToString(listSeparator())
         }
     }
 }
@@ -190,7 +190,7 @@ object Algebra {
                             "${factor.format()} = 0 has no exact solution formula here, so solve it numerically",
                             "Für ${factor.format()} = 0 gibt es hier keine exakte Formel, also numerisch lösen",
                         ),
-                        if (numeric.isEmpty()) noRealSolution() else numeric.joinToString(", ") { "x ≈ " + NumberFormat.decimal(it) },
+                        if (numeric.isEmpty()) noRealSolution() else numeric.joinToString(listSeparator()) { "x ≈ " + NumberFormat.decimal(it) },
                     )
                     roots += numeric.map { RealRoot("≈ " + NumberFormat.decimal(it), it) }
                 }

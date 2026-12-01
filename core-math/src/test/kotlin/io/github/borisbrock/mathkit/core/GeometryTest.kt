@@ -64,7 +64,7 @@ class GeometryTest {
         val c = CircleSolver.solve(mapOf("area" to Math.PI * 4))
         close(2.0, c.values["r"])
         close(4 * Math.PI, c.values["circumference"])
-        assertEquals("U = 2πr = 12.5664", I18n.with(Language.DE) { CircleSolver.solve(mapOf("r" to 2.0)).steps[1].math })
+        assertEquals("U = 2πr = 12,5664", I18n.with(Language.DE) { CircleSolver.solve(mapOf("r" to 2.0)).steps[1].math })
     }
 
     @Test

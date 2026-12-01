@@ -222,8 +222,8 @@ object CurveAnalysis {
             val ps = points.filter { it.kind == kind }.sortedBy { it.x }
             val text = when {
                 ps.isEmpty() -> tr("none", "keine")
-                kind == PointKind.ROOT -> ps.joinToString(", ") { "x = " + it.xText }
-                else -> ps.joinToString(", ") { it.coordinates }
+                kind == PointKind.ROOT -> ps.joinToString(listSeparator()) { "x = " + it.xText }
+                else -> ps.joinToString(listSeparator()) { it.coordinates }
             }
             kindName(kind) to text
         }

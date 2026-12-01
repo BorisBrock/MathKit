@@ -30,6 +30,15 @@ object I18n {
 /** Picks the English or German text for the current [I18n.language]. */
 fun tr(en: String, de: String): String = if (I18n.language == Language.DE) de else en
 
+/** Separates values in a list: "x₁ = 0.5, x₂ = 2" in English, "x₁ = 0,5; x₂ = 2" in German. */
+fun listSeparator(): String = tr(", ", "; ")
+
+private val decimalPoint = Regex("(?<=\\d)\\.(?=\\d)")
+
+/** Shows decimal points as commas in German: "0.5" becomes "0,5". */
+fun localizeDecimals(text: String): String =
+    if (I18n.language == Language.DE && text.contains('.')) decimalPoint.replace(text, ",") else text
+
 internal fun divisionByZero() = tr("Division by zero", "Division durch null")
 internal fun cannotCalculate() = tr("Cannot calculate this", "Das lässt sich nicht berechnen")
 internal fun noSolution() = tr("No solution", "Keine Lösung")

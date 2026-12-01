@@ -218,7 +218,7 @@ class SmartCalculator(
         val roots = solved.roots
         val single = roots.singleOrNull()?.exact?.let { Value.Exact(it) }
         val decimals = if (roots.any { it.exact == null || !it.exact.isInteger }) {
-            roots.joinToString(", ") { "≈ " + NumberFormat.decimal(it.approx) }.let { if (roots.size == 1) "x $it" else it }
+            roots.joinToString(listSeparator()) { "≈ " + NumberFormat.decimal(it.approx) }.let { if (roots.size == 1) "x $it" else it }
         } else null
         val lenses = listOfNotNull(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH, LensId.CHECK.takeIf { single != null })
         return Analysis(input, InputKind.EQUATION, solved.answer(), decimals, single, lenses, parsed, evaluator)
@@ -245,7 +245,7 @@ class SmartCalculator(
     private fun system(input: String, parsed: ParsedInput.System): Analysis {
         val solved = solveSystem(parsed)
         val answer = when (val s = solved.solution) {
-            is SystemSolution.Unique -> s.values.entries.joinToString(", ") { "${it.key} = ${NumberFormat.exact(it.value)}" }
+            is SystemSolution.Unique -> s.values.entries.joinToString(listSeparator()) { "${it.key} = ${NumberFormat.exact(it.value)}" }
             SystemSolution.None -> noSolution()
             SystemSolution.Infinite -> tr("Infinitely many solutions", "Unendlich viele Lösungen")
         }
@@ -378,7 +378,7 @@ class SmartCalculator(
             val mark = if (valuesEqual(l, r)) "✓" else "✗"
             tr("Equation ${i + 1}", "Gleichung ${i + 1}") to "${NumberFormat.exact(l)} = ${NumberFormat.exact(r)} $mark"
         }
-        return LensContent.Facts(listOf(tr("Insert", "Einsetzen") to s.values.entries.joinToString(", ") { "${it.key} = ${NumberFormat.exact(it.value)}" }) + rows)
+        return LensContent.Facts(listOf(tr("Insert", "Einsetzen") to s.values.entries.joinToString(listSeparator()) { "${it.key} = ${NumberFormat.exact(it.value)}" }) + rows)
     }
 
     private fun decimalText(v: Value): String =
