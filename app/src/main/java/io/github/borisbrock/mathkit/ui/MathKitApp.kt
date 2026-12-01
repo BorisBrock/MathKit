@@ -101,6 +101,7 @@ fun MathKitApp(
                 onRemove = graphViewModel::remove,
                 onViewportChange = graphViewModel::setViewport,
                 onResetView = graphViewModel::resetView,
+                onToggleAnalysis = graphViewModel::toggleAnalysis,
                 modifier = modifier,
             )
             Tab.TOOLS -> ToolsScreen(

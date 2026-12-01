@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.borisbrock.mathkit.R
 import io.github.borisbrock.mathkit.core.CalculusTools
+import io.github.borisbrock.mathkit.core.CurveAnalysis
 
 @Composable
 fun DerivativeTool(initialInput: String, onBack: () -> Unit, onUseInCalculator: (String) -> Unit) = SingleInputTool(
@@ -56,3 +57,16 @@ fun LimitTool(initialInput: String, onBack: () -> Unit, onUseInCalculator: (Stri
         ToolOutput(result, onUseInCalculator)
     }
 }
+
+/** Curve discussion: roots, y-intercept, extrema, inflection points, symmetry and end behaviour. */
+@Composable
+fun CurveAnalysisTool(initialInput: String, onBack: () -> Unit, onUseInCalculator: (String) -> Unit) = SingleInputTool(
+    title = stringResource(R.string.tool_curve_title),
+    inputLabel = stringResource(R.string.tool_function_input),
+    placeholder = "x^3 − 3x",
+    initialInput = initialInput,
+    keyboardType = KeyboardType.Ascii,
+    compute = { CurveAnalysis.discuss(it) },
+    onBack = onBack,
+    onUseInCalculator = onUseInCalculator,
+)

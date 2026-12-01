@@ -14,6 +14,7 @@ enum class ToolId {
     INTEGRAL,
     LIMIT,
     UNIT_CONVERTER,
+    CURVE_ANALYSIS,
     GCD_LCM,
     PRIME_FACTORS,
 }

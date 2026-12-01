@@ -42,6 +42,7 @@
     <string name="lens_factor">Faktorisieren</string>
     <string name="lens_derivative">Ableitung</string>
     <string name="lens_integral">Integral</string>
+    <string name="lens_analyze">Untersuchen</string>
 
     <!-- Key descriptions for screen readers -->
     <string name="key_clear">Löschen</string>
@@ -73,6 +74,13 @@
     <string name="graph_add">Funktion hinzufügen</string>
     <string name="graph_remove">Entfernen</string>
     <string name="graph_too_many">Höchstens %1$d Funktionen gleichzeitig. Zuerst eine entfernen.</string>
+    <string name="graph_analyze">Nullstellen, Extrema und Schnittpunkte zeigen</string>
+    <string name="point_root">Nullstelle</string>
+    <string name="point_y_intercept">y-Achse</string>
+    <string name="point_maximum">Hochpunkt</string>
+    <string name="point_minimum">Tiefpunkt</string>
+    <string name="point_inflection">Wendepunkt</string>
+    <string name="point_intersection">Schnittpunkt</string>
 
 
     <string name="action_back">Zurück</string>
@@ -153,6 +161,10 @@
     <string name="tool_units_subtitle">Länge, Fläche, Volumen, Masse, Zeit, Geschwindigkeit, Temperatur und mehr</string>
     <string name="tool_units_keywords">einheiten,umrechnen,umrechnung,einheitenumrechner,länge,fläche,volumen,masse,gewicht,zeit,geschwindigkeit,temperatur,winkel,druck,energie,daten,meter,meilen,zoll,fuß,celsius,fahrenheit,kelvin,liter,gallone,pfund,kilogramm,km/h,bar,kalorie,kilowattstunde,byte,bogenmaß,grad</string>
     <string name="tool_units_value">Wert in %1$s</string>
+
+    <string name="tool_curve_title">Kurvendiskussion</string>
+    <string name="tool_curve_subtitle">Nullstellen, Extrema, Wendepunkte und Symmetrie</string>
+    <string name="tool_curve_keywords">kurvendiskussion,funktionsuntersuchung,untersuchen,nullstellen,y-achsenabschnitt,hochpunkt,tiefpunkt,extrempunkte,extremstellen,wendepunkt,sattelpunkt,symmetrie,grenzverhalten</string>
 
     <string name="tool_gcd_title">ggT und kgV</string>
     <string name="tool_gcd_subtitle">Größter gemeinsamer Teiler und kleinstes gemeinsames Vielfaches</string>

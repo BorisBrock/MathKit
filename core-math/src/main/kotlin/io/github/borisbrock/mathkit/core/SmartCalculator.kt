@@ -36,7 +36,8 @@ enum class LensId(val opensGraph: Boolean = false) {
     EXPAND,
     FACTOR,
     DERIVATIVE,
-    INTEGRAL;
+    INTEGRAL,
+    ANALYZE;
 
     /** The tool that continues this lens with more detail, if there is one. */
     fun relatedTool(kind: InputKind): ToolId? = when (this) {
@@ -47,6 +48,7 @@ enum class LensId(val opensGraph: Boolean = false) {
         FACTOR -> ToolId.FACTOR
         DERIVATIVE -> ToolId.DERIVATIVE
         INTEGRAL -> ToolId.INTEGRAL
+        ANALYZE -> ToolId.CURVE_ANALYSIS
         else -> null
     }
 }
@@ -231,7 +233,8 @@ class SmartCalculator(
             val poly = Algebra.polynomial(parsed.expr, evaluator)
             val lenses = if (poly == null) listOf(LensId.GRAPH, LensId.DERIVATIVE, LensId.INTEGRAL) else {
                 val expanded = poly.format() == Printer.print(parsed.expr)
-                listOf(LensId.GRAPH, if (expanded) LensId.FACTOR else LensId.EXPAND, LensId.FIND_ROOT)
+                // Roots are part of the analysis, together with extrema and inflection points.
+                listOf(LensId.GRAPH, if (expanded) LensId.FACTOR else LensId.EXPAND, LensId.ANALYZE)
             }
             return Analysis(input, InputKind.FUNCTION, text, null, null, lenses, parsed, evaluator)
         }
@@ -310,6 +313,7 @@ class SmartCalculator(
             }
             LensId.EXPAND -> LensContent.Steps(Algebra.expand((a.parsed as ParsedInput.Expression).expr, ev).second)
             LensId.FACTOR -> LensContent.Steps(Algebra.factor((a.parsed as ParsedInput.Expression).expr, ev).second)
+            LensId.ANALYZE -> LensContent.Facts(CurveAnalysis.discuss(Printer.print((a.parsed as ParsedInput.Expression).expr)).answers)
             LensId.DERIVATIVE -> LensContent.Steps(Derivative.steps((a.parsed as ParsedInput.Expression).expr))
             LensId.INTEGRAL -> {
                 val e = (a.parsed as ParsedInput.Expression).expr

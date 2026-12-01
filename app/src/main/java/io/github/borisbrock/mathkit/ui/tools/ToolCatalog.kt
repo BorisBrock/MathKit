@@ -52,6 +52,7 @@ object ToolCatalog {
         ToolInfo(ToolId.DERIVATIVE, ToolCategory.CALCULUS, R.string.tool_derivative_title, R.string.tool_derivative_subtitle, R.string.tool_derivative_keywords),
         ToolInfo(ToolId.INTEGRAL, ToolCategory.CALCULUS, R.string.tool_integral_title, R.string.tool_integral_subtitle, R.string.tool_integral_keywords),
         ToolInfo(ToolId.LIMIT, ToolCategory.CALCULUS, R.string.tool_limit_title, R.string.tool_limit_subtitle, R.string.tool_limit_keywords),
+        ToolInfo(ToolId.CURVE_ANALYSIS, ToolCategory.GRAPHS, R.string.tool_curve_title, R.string.tool_curve_subtitle, R.string.tool_curve_keywords),
         ToolInfo(ToolId.UNIT_CONVERTER, ToolCategory.UNITS, R.string.tool_units_title, R.string.tool_units_subtitle, R.string.tool_units_keywords),
         ToolInfo(ToolId.GCD_LCM, ToolCategory.NUMBERS, R.string.tool_gcd_title, R.string.tool_gcd_subtitle, R.string.tool_gcd_keywords),
         ToolInfo(ToolId.PRIME_FACTORS, ToolCategory.NUMBERS, R.string.tool_primes_title, R.string.tool_primes_subtitle, R.string.tool_primes_keywords),
