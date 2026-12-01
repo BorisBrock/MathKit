@@ -115,14 +115,16 @@ class AlgebraInCalculatorTest {
 
     @Test
     fun polynomialsOfferExpandOrFactor() {
-        assertEquals(listOf(LensId.GRAPH, LensId.FACTOR, LensId.FIND_ROOT), ok("x^2 - 4").lenses)
-        assertEquals(listOf(LensId.GRAPH, LensId.EXPAND, LensId.FIND_ROOT), ok("(x + 2)(x - 2)").lenses)
+        assertEquals(listOf(LensId.GRAPH, LensId.FACTOR, LensId.ANALYZE), ok("x^2 - 4").lenses)
+        assertEquals(listOf(LensId.GRAPH, LensId.EXPAND, LensId.ANALYZE), ok("(x + 2)(x - 2)").lenses)
         val calc = SmartCalculator()
         val a = ok("x^2 - 4")
         val steps = calc.lens(a, LensId.FACTOR) as LensContent.Steps
         assertEquals("(x − 2)(x + 2)", steps.steps.last().math)
         val roots = calc.lens(a, LensId.FIND_ROOT) as LensContent.Steps
         assertTrue(roots.steps.last().math.contains("x₂ = 2"), roots.steps.toString())
+        val analysis = calc.lens(a, LensId.ANALYZE) as LensContent.Facts
+        assertEquals("Minimum" to "(0 | −4)", analysis.rows[3])
         assertEquals("x^2 - 4 = 0", calc.toolInput(a, LensId.FIND_ROOT))
     }
 

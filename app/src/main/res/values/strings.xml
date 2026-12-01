@@ -44,6 +44,7 @@
     <string name="lens_factor">Factor</string>
     <string name="lens_derivative">Derivative</string>
     <string name="lens_integral">Integral</string>
+    <string name="lens_analyze">Analyse</string>
 
     <!-- Key descriptions for screen readers -->
     <string name="key_clear">Clear</string>
@@ -75,6 +76,13 @@
     <string name="graph_add">Add function</string>
     <string name="graph_remove">Remove</string>
     <string name="graph_too_many">Up to %1$d functions at once. Remove one first.</string>
+    <string name="graph_analyze">Show roots, extrema and intersections</string>
+    <string name="point_root">Root</string>
+    <string name="point_y_intercept">y-intercept</string>
+    <string name="point_maximum">Maximum</string>
+    <string name="point_minimum">Minimum</string>
+    <string name="point_inflection">Inflection</string>
+    <string name="point_intersection">Intersection</string>
 
 
     <string name="action_back">Back</string>
@@ -155,6 +163,10 @@
     <string name="tool_units_subtitle">Length, area, volume, mass, time, speed, temperature and more</string>
     <string name="tool_units_keywords">units,convert,conversion,metric,imperial,length,area,volume,mass,weight,time,speed,temperature,angle,pressure,energy,data,km,miles,inch,feet,celsius,fahrenheit,kelvin,litre,gallon,pound,kg,mph,km/h,bar,psi,calorie,kwh,byte,radian,degree</string>
     <string name="tool_units_value">Value in %1$s</string>
+
+    <string name="tool_curve_title">Curve analysis</string>
+    <string name="tool_curve_subtitle">Roots, extrema, inflection points and symmetry</string>
+    <string name="tool_curve_keywords">curve sketching,function analysis,analyse,analyze,roots,zeros,x-intercepts,y-intercept,maximum,minimum,extrema,turning points,stationary points,inflection point,symmetry,end behaviour</string>
 
     <string name="tool_gcd_title">GCD and LCM</string>
     <string name="tool_gcd_subtitle">Greatest common divisor and least common multiple</string>

@@ -23,6 +23,12 @@ class PlotFunction private constructor(
 
     operator fun invoke(x: Double): Double = eval(expr, x)
 
+    /** Another function with the same stored constants, for example this function's derivative. */
+    fun derived(e: Expr, text: String? = null) = PlotFunction(e, constants, text)
+
+    /** True when the function uses nothing but x and numbers, so exact methods apply. */
+    val isPureX: Boolean get() = (expr.variables() - "x").isEmpty()
+
     private fun eval(e: Expr, x: Double): Double = when (e) {
         is Expr.Num -> e.value.toDouble()
         is Expr.Const -> if (e.name == "pi") Math.PI else Math.E

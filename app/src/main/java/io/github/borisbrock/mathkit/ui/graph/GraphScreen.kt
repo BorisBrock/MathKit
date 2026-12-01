@@ -3,6 +3,19 @@ package io.github.borisbrock.mathkit.ui.graph
 import io.github.borisbrock.mathkit.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material3.FilledTonalIconToggleButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalDensity
+import io.github.borisbrock.mathkit.core.CurveAnalysis
+import io.github.borisbrock.mathkit.core.CurvePoint
+import io.github.borisbrock.mathkit.core.MathError
+import io.github.borisbrock.mathkit.core.PointKind
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -88,6 +101,7 @@ fun GraphScreen(
     onRemove: (Long) -> Unit,
     onViewportChange: (Viewport) -> Unit,
     onResetView: () -> Unit,
+    onToggleAnalysis: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize()) {
@@ -105,6 +119,9 @@ fun GraphScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 8.dp),
                 )
+                FilledTonalIconToggleButton(checked = state.analyze, onCheckedChange = { onToggleAnalysis() }) {
+                    Icon(Icons.Outlined.Insights, contentDescription = stringResource(R.string.graph_analyze))
+                }
                 FilledTonalIconButton(onClick = onResetView) {
                     Icon(Icons.Outlined.CenterFocusStrong, contentDescription = stringResource(R.string.graph_reset_view))
                 }
@@ -179,8 +196,23 @@ private fun GraphCanvas(state: GraphUiState, onViewportChange: (Viewport) -> Uni
         else state.entries.map { e -> Plotter.sample(e.function::invoke, vp, size.width / 2) }
     }
 
+    // Special points are found in the background, a moment after panning stops.
+    val points by produceState(emptyList<GraphPoint>(), state.entries, vp, state.analyze) {
+        value = if (!state.analyze || vp == null) emptyList() else {
+            delay(150)
+            withContext(Dispatchers.Default) { analyse(state.entries, vp) }
+        }
+    }
+    var picked by remember { mutableStateOf<GraphPoint?>(null) }
+    // A selection disappears with its point, for example after panning it out of view.
+    val selected = picked?.takeIf { it in points }
+    val currentPoints by rememberUpdatedState(points)
+    val density = LocalDensity.current
+
+    Box(modifier) {
     Canvas(
-        modifier
+        Modifier
+            .fillMaxSize()
             .onSizeChanged { size = it }
             .pointerInput(Unit) {
                 detectTransformGestures { centroid, pan, zoom, _ ->
@@ -189,16 +221,112 @@ private fun GraphCanvas(state: GraphUiState, onViewportChange: (Viewport) -> Uni
                 }
             }
             .pointerInput(Unit) {
-                detectTapGestures(onDoubleTap = { p ->
-                    val v = currentVp ?: return@detectTapGestures
-                    onViewportChange(transform(v, currentSize, p, Offset.Zero, 2f))
-                })
+                detectTapGestures(
+                    onDoubleTap = { p ->
+                        val v = currentVp ?: return@detectTapGestures
+                        onViewportChange(transform(v, currentSize, p, Offset.Zero, 2f))
+                    },
+                    onTap = { p ->
+                        // Tapping near a marked point selects it; anywhere else clears the selection.
+                        val v = currentVp ?: return@detectTapGestures
+                        val w = currentSize.width.toFloat()
+                        val h = currentSize.height.toFloat()
+                        val reach = with(density) { 28.dp.toPx() }
+                        picked = currentPoints
+                            .map { it to (screen(v, w, h, it.point.x, it.point.y) - p).getDistance() }
+                            .filter { it.second <= reach }
+                            .minByOrNull { it.second }?.first
+                    },
+                )
             },
     ) {
         val v = vp ?: return@Canvas
         clipRect {
             drawGrid(v, textMeasurer, colors.outlineVariant, colors.onSurfaceVariant)
             curves.forEachIndexed { i, segments -> drawCurve(v, segments, curveColors[i]) }
+            for (gp in points) {
+                val c = screen(v, size.width.toFloat(), size.height.toFloat(), gp.point.x, gp.point.y)
+                val color = gp.colorIndex?.let { curveColors.getOrNull(state.entries.indexOfFirst { e -> e.colorIndex == it }) } ?: colors.onSurface
+                val isSelected = gp == selected
+                drawCircle(colors.surface, (if (isSelected) 8 else 6).dp.toPx(), c)
+                drawCircle(color, (if (isSelected) 8 else 6).dp.toPx(), c, style = Stroke(width = 2.5.dp.toPx()))
+                if (isSelected) drawCircle(color, 3.dp.toPx(), c)
+            }
+        }
+    }
+    if (state.analyze && points.isNotEmpty()) {
+        PointChips(points, selected, { picked = if (selected == it) null else it }, curveColors, state, Modifier.align(Alignment.BottomStart))
+    }
+    }
+}
+
+/** A special point with the colour of its curve (null for intersections of two curves). */
+data class GraphPoint(val point: CurvePoint, val colorIndex: Int?)
+
+private const val MAX_POINTS = 40
+
+private fun analyse(entries: List<GraphEntry>, vp: Viewport): List<GraphPoint> {
+    val out = mutableListOf<GraphPoint>()
+    for (e in entries) {
+        try {
+            CurveAnalysis.points(e.function, vp.xMin, vp.xMax).forEach { out += GraphPoint(it, e.colorIndex) }
+        } catch (ex: MathError) {
+            // A function that cannot be analysed simply gets no markers.
+        }
+    }
+    for (i in entries.indices) for (j in i + 1 until entries.size) {
+        try {
+            CurveAnalysis.intersections(entries[i].function, entries[j].function, vp.xMin, vp.xMax)
+                .forEach { out += GraphPoint(it, null) }
+        } catch (ex: MathError) {
+            // As above.
+        }
+    }
+    return out.filter { it.point.y in vp.yMin..vp.yMax }.take(MAX_POINTS)
+}
+
+private fun screen(v: Viewport, w: Float, h: Float, x: Double, y: Double) =
+    Offset(((x - v.xMin) / v.width * w).toFloat(), ((v.yMax - y) / v.height * h).toFloat())
+
+@Composable
+private fun pointKindName(k: PointKind): String = stringResource(
+    when (k) {
+        PointKind.ROOT -> R.string.point_root
+        PointKind.Y_INTERCEPT -> R.string.point_y_intercept
+        PointKind.MAXIMUM -> R.string.point_maximum
+        PointKind.MINIMUM -> R.string.point_minimum
+        PointKind.INFLECTION -> R.string.point_inflection
+        PointKind.INTERSECTION -> R.string.point_intersection
+    }
+)
+
+/** The found points as chips along the bottom; the selected one is highlighted on the graph. */
+@Composable
+private fun PointChips(
+    points: List<GraphPoint>,
+    selected: GraphPoint?,
+    onSelect: (GraphPoint) -> Unit,
+    curveColors: List<Color>,
+    state: GraphUiState,
+    modifier: Modifier = Modifier,
+) {
+    val sorted = points.sortedWith(compareBy({ it.point.kind.ordinal }, { it.point.x }))
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (gp in sorted) {
+            val color = gp.colorIndex?.let { curveColors.getOrNull(state.entries.indexOfFirst { e -> e.colorIndex == it }) }
+                ?: MaterialTheme.colorScheme.onSurface
+            val p = gp.point
+            val text = pointKindName(p.kind) + "  " + if (p.kind == PointKind.ROOT) "x = ${p.xText}" else p.coordinates
+            FilterChip(
+                selected = gp == selected,
+                onClick = { onSelect(gp) },
+                label = { Text(text) },
+                leadingIcon = { Box(Modifier.size(10.dp).background(color, CircleShape)) },
+                colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            )
         }
     }
 }

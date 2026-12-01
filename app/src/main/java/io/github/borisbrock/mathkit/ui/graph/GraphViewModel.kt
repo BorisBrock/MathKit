@@ -26,6 +26,8 @@ data class GraphUiState(
     val viewport: Viewport? = null,
     val draft: String = "",
     val draftError: DraftError? = null,
+    /** Show roots, extrema, inflection points and intersections on the graph. */
+    val analyze: Boolean = false,
 )
 
 class GraphViewModel : ViewModel() {
@@ -72,6 +74,8 @@ class GraphViewModel : ViewModel() {
     fun setViewport(vp: Viewport) = _state.update { it.copy(viewport = vp) }
 
     fun resetView() = _state.update { it.copy(viewport = null) }
+
+    fun toggleAnalysis() = _state.update { it.copy(analyze = !it.analyze) }
 
     companion object {
         /** One per colour of the colour-blind-safe palette. */
