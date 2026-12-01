@@ -72,10 +72,11 @@
     <string name="key_next_equation">next equation</string>
 
     <!-- Graph tab -->
-    <string name="graph_radians">Radians</string>
     <string name="graph_reset_view">Reset view</string>
     <string name="graph_add_label">Add a function</string>
     <string name="graph_add">Add function</string>
+    <string name="graph_edit_label">Edit the function</string>
+    <string name="graph_save">Save function</string>
     <string name="graph_remove">Remove</string>
     <string name="graph_too_many">Up to %1$d functions at once. Remove one first.</string>
     <string name="graph_analyze">Show roots, extrema and intersections</string>

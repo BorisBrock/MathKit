@@ -40,6 +40,9 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -99,6 +102,7 @@ fun GraphScreen(
     onDraftChange: (String) -> Unit,
     onAdd: () -> Unit,
     onRemove: (Long) -> Unit,
+    onEdit: (Long) -> Unit,
     onViewportChange: (Viewport) -> Unit,
     onResetView: () -> Unit,
     onToggleAnalysis: () -> Unit,
@@ -106,19 +110,13 @@ fun GraphScreen(
 ) {
     Column(modifier.fillMaxSize()) {
         FunctionInput(state, onDraftChange, onAdd)
-        if (state.entries.isNotEmpty()) FunctionChips(state, onRemove)
+        if (state.entries.isNotEmpty()) FunctionChips(state, onEdit, onRemove)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             GraphCanvas(state, onViewportChange, Modifier.fillMaxSize())
             Row(
                 Modifier.align(Alignment.TopEnd).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    stringResource(R.string.graph_radians),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(end = 8.dp),
-                )
                 FilledTonalIconToggleButton(checked = state.analyze, onCheckedChange = { onToggleAnalysis() }) {
                     Icon(Icons.Outlined.Insights, contentDescription = stringResource(R.string.graph_analyze))
                 }
@@ -142,7 +140,7 @@ private fun FunctionInput(state: GraphUiState, onDraftChange: (String) -> Unit, 
             onValueChange = onDraftChange,
             modifier = Modifier.weight(1f),
             singleLine = true,
-            label = { Text(stringResource(R.string.graph_add_label)) },
+            label = { Text(stringResource(if (state.editingId != null) R.string.graph_edit_label else R.string.graph_add_label)) },
             placeholder = { Text("y = x^2 − 1") },
             isError = error != null,
             supportingText = if (error != null) {
@@ -154,24 +152,36 @@ private fun FunctionInput(state: GraphUiState, onDraftChange: (String) -> Unit, 
             keyboardActions = KeyboardActions(onDone = { onAdd() }),
         )
         FilledTonalIconButton(onClick = onAdd, modifier = Modifier.padding(start = 8.dp)) {
-            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.graph_add))
+            if (state.editingId != null) {
+                Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.graph_save))
+            } else {
+                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.graph_add))
+            }
         }
     }
 }
 
 @Composable
-private fun FunctionChips(state: GraphUiState, onRemove: (Long) -> Unit) {
+private fun FunctionChips(state: GraphUiState, onEdit: (Long) -> Unit, onRemove: (Long) -> Unit) {
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (entry in state.entries) {
+            // Tapping a function edits it; only the × removes it.
             InputChip(
-                selected = false,
-                onClick = { onRemove(entry.id) },
+                selected = state.editingId == entry.id,
+                onClick = { onEdit(entry.id) },
                 label = { Text("y = " + entry.function.text) },
                 leadingIcon = { Box(Modifier.size(10.dp).background(curveColor(entry.colorIndex), CircleShape)) },
-                trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.graph_remove), modifier = Modifier.size(18.dp)) },
+                trailingIcon = {
+                    Box(
+                        Modifier.size(24.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.graph_remove)) { onRemove(entry.id) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.graph_remove), modifier = Modifier.size(18.dp))
+                    }
+                },
             )
         }
     }

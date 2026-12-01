@@ -28,6 +28,8 @@ data class GraphUiState(
     val draftError: DraftError? = null,
     /** Show roots, extrema, inflection points and intersections on the graph. */
     val analyze: Boolean = false,
+    /** The function being edited in the input, or null when the input adds a new one. */
+    val editingId: Long? = null,
 )
 
 class GraphViewModel : ViewModel() {
@@ -45,7 +47,20 @@ class GraphViewModel : ViewModel() {
         if (text.isBlank()) return
         try {
             val f = PlotFunction.parse(text, known)
-            if (add(f)) _state.update { it.copy(draft = "", draftError = null) }
+            val editing = _state.value.editingId
+            if (editing != null) {
+                // Replace the edited function in place, keeping its colour.
+                _state.update { s ->
+                    s.copy(
+                        entries = s.entries.map { if (it.id == editing) it.copy(function = f) else it },
+                        draft = "",
+                        draftError = null,
+                        editingId = null,
+                    )
+                }
+            } else if (add(f)) {
+                _state.update { it.copy(draft = "", draftError = null) }
+            }
         } catch (e: MathError) {
             _state.update { it.copy(draftError = DraftError.Message(e.message ?: "")) }
         }
@@ -69,7 +84,25 @@ class GraphViewModel : ViewModel() {
         return true
     }
 
-    fun remove(id: Long) = _state.update { s -> s.copy(entries = s.entries.filterNot { it.id == id }, draftError = null) }
+    fun remove(id: Long) = _state.update { s ->
+        val wasEditing = s.editingId == id
+        s.copy(
+            entries = s.entries.filterNot { it.id == id },
+            draftError = null,
+            editingId = if (wasEditing) null else s.editingId,
+            draft = if (wasEditing) "" else s.draft,
+        )
+    }
+
+    /** Puts a function into the input for editing. Tapping the same function again stops editing. */
+    fun edit(id: Long) = _state.update { s ->
+        if (s.editingId == id) {
+            s.copy(editingId = null, draft = "", draftError = null)
+        } else {
+            val entry = s.entries.firstOrNull { it.id == id } ?: return@update s
+            s.copy(editingId = id, draft = entry.function.text, draftError = null)
+        }
+    }
 
     fun setViewport(vp: Viewport) = _state.update { it.copy(viewport = vp) }
 
