@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -182,4 +184,23 @@ fun StepsCard(steps: List<Step>) {
             }
         }
     }
+}
+
+/** A row of chips to switch a tool between its modes, for example "Proportional" and "Inverse". */
+@Composable
+fun ModeChips(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEachIndexed { i, label ->
+            FilterChip(selected = i == selected, onClick = { onSelect(i) }, label = { Text(label) })
+        }
+    }
+}
+
+/** A short explanation under a tool's mode chips. */
+@Composable
+fun ToolHint(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

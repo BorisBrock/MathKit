@@ -106,6 +106,8 @@ private fun ToolContent(request: ToolRequest, onBack: () -> Unit, onUseInCalcula
         ToolId.CURVE_ANALYSIS -> CurveAnalysisTool(request.input, onBack, onUseInCalculator)
         ToolId.GCD_LCM -> GcdLcmTool(request.input, onBack, onUseInCalculator)
         ToolId.PRIME_FACTORS -> PrimeFactorsTool(request.input, onBack, onUseInCalculator)
+        ToolId.PERCENT -> PercentTool(onBack, onUseInCalculator)
+        ToolId.RULE_OF_THREE -> RuleOfThreeTool(onBack, onUseInCalculator)
     }
 }
 

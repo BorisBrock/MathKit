@@ -17,6 +17,8 @@ enum class ToolId {
     CURVE_ANALYSIS,
     GCD_LCM,
     PRIME_FACTORS,
+    PERCENT,
+    RULE_OF_THREE,
 }
 
 /**

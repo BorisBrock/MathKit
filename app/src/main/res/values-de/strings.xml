@@ -178,6 +178,31 @@
     <string name="tool_primes_keywords">primfaktorzerlegung,zerlegen,primzahl,primzahlen,teiler,faktorisieren</string>
     <string name="tool_primes_input">Ganze Zahl</string>
 
+    <!-- Prozent und Dreisatz -->
+    <string name="category_percent">Prozente und Zinsen</string>
+    <string name="tool_percent_title">Prozentrechnung</string>
+    <string name="tool_percent_subtitle">Grundwert, Prozentwert und Prozentsatz, Erhöhung und Senkung</string>
+    <string name="tool_percent_keywords" formatted="false">prozent,prozente,prozentrechnung,prozentsatz,prozentwert,grundwert,rabatt,skonto,preisnachlass,mehrwertsteuer,mwst,umsatzsteuer,trinkgeld,erhöhung,senkung,preiserhöhung,vermehrter grundwert,verminderter grundwert,wachstumsfaktor,netto,brutto</string>
+    <string name="tool_percent_mode_basic">Prozent</string>
+    <string name="tool_percent_mode_change">Erhöhung oder Senkung</string>
+    <string name="tool_percent_hint">Zwei Felder ausfüllen, das leere wird berechnet.</string>
+    <string name="tool_percent_base">Grundwert G</string>
+    <string name="tool_percent_part">Prozentwert W</string>
+    <string name="tool_percent_rate" formatted="false">Prozentsatz p in %</string>
+    <string name="tool_percent_original">Grundwert G</string>
+    <string name="tool_percent_change" formatted="false">Änderung in % (− für Senkung)</string>
+    <string name="tool_percent_new">Neuer Wert</string>
+    <string name="tool_rule3_title">Dreisatz</string>
+    <string name="tool_rule3_subtitle">Proportionale und antiproportionale Zuordnungen</string>
+    <string name="tool_rule3_keywords">dreisatz,zuordnung,proportional,antiproportional,umgekehrt proportional,verhältnis,je mehr desto mehr,je mehr desto weniger,schluss auf die einheit,stückpreis</string>
+    <string name="tool_rule3_proportional">Proportional</string>
+    <string name="tool_rule3_inverse">Antiproportional</string>
+    <string name="tool_rule3_hint_proportional">Je mehr, desto mehr: 3 Hefte kosten 4,50 €, was kosten 5?</string>
+    <string name="tool_rule3_hint_inverse">Je mehr, desto weniger: 4 Arbeiter brauchen 6 Tage, wie lange brauchen 3?</string>
+    <string name="tool_rule3_amount">Größe</string>
+    <string name="tool_rule3_value">Entspricht</string>
+    <string name="tool_rule3_new_amount">Neue Größe</string>
+
     <!-- Notebook tab -->
     <string name="notebook_history">Verlauf</string>
     <string name="notebook_variables">Variablen</string>
