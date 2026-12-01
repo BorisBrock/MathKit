@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import io.github.borisbrock.mathkit.core.AngleUnit
 import io.github.borisbrock.mathkit.core.LensContent
 import io.github.borisbrock.mathkit.core.LensId
+import io.github.borisbrock.mathkit.core.ToolId
+import io.github.borisbrock.mathkit.ui.tools.ToolCatalog
 import io.github.borisbrock.mathkit.ui.theme.MathType
 
 /**
@@ -70,10 +72,11 @@ fun CalculateScreen(
     onToggleResultForm: () -> Unit,
     onLens: (LensId) -> Unit,
     onStore: (String) -> Unit,
+    onOpenTool: (ToolId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize()) {
-        Display(state, onToggleAngle, onToggleResultForm, onLens, onStore, Modifier.weight(0.42f).fillMaxWidth())
+        Display(state, onToggleAngle, onToggleResultForm, onLens, onStore, onOpenTool, Modifier.weight(0.42f).fillMaxWidth())
         Keypad(onKey, Modifier.weight(0.58f).fillMaxWidth())
     }
 }
@@ -85,6 +88,7 @@ private fun Display(
     onToggleResultForm: () -> Unit,
     onLens: (LensId) -> Unit,
     onStore: (String) -> Unit,
+    onOpenTool: (ToolId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -120,7 +124,7 @@ private fun Display(
                     color = colors.error,
                     textAlign = TextAlign.End,
                 )
-                state.result != null -> ResultArea(state.result, state.variables.map { it.name }, onToggleResultForm, onLens, onStore)
+                state.result != null -> ResultArea(state.result, state.variables.map { it.name }, onToggleResultForm, onLens, onStore, onOpenTool)
                 state.preview != null -> Text(
                     state.preview,
                     style = MathType.preview,
@@ -159,6 +163,7 @@ private fun ResultArea(
     onToggleResultForm: () -> Unit,
     onLens: (LensId) -> Unit,
     onStore: (String) -> Unit,
+    onOpenTool: (ToolId) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val analysis = card.analysis
@@ -219,13 +224,13 @@ private fun ResultArea(
             enter = fadeIn(tween(200)) + expandVertically(tween(200)),
             exit = fadeOut(tween(150)) + shrinkVertically(tween(150)),
         ) {
-            card.lensContent?.let { LensPanel(it) }
+            card.lensContent?.let { LensPanel(it, card.openLens?.relatedTool, onOpenTool) }
         }
     }
 }
 
 @Composable
-private fun LensPanel(content: LensContent) {
+private fun LensPanel(content: LensContent, relatedTool: ToolId?, onOpenTool: (ToolId) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
         color = colors.surfaceContainerLow,
@@ -246,6 +251,12 @@ private fun LensPanel(content: LensContent) {
                         }
                         Text(value, style = MathType.stepMath, color = colors.onSurface, modifier = Modifier.weight(1f))
                     }
+                }
+            }
+            if (relatedTool != null) {
+                // Lenses give the short answer; the tool has the full version with steps.
+                TextButton(onClick = { onOpenTool(relatedTool) }, modifier = Modifier.align(Alignment.End)) {
+                    Text(stringResource(R.string.lens_open_tool, stringResource(ToolCatalog.info(relatedTool).title)))
                 }
             }
         }

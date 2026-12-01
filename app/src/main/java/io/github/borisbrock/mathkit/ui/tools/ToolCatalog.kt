@@ -1,0 +1,74 @@
+package io.github.borisbrock.mathkit.ui.tools
+
+import android.content.Context
+import android.content.res.Configuration
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Timeline
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Functions
+import androidx.compose.material.icons.outlined.Numbers
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
+import androidx.compose.ui.graphics.vector.ImageVector
+import io.github.borisbrock.mathkit.R
+import io.github.borisbrock.mathkit.core.SearchEntry
+import io.github.borisbrock.mathkit.core.ToolId
+import java.util.Locale
+
+/** Groups on the Tools tab, in the order they are listed. */
+enum class ToolCategory(@StringRes val title: Int, val icon: ImageVector) {
+    ALGEBRA(R.string.category_algebra, Icons.Outlined.Functions),
+    GEOMETRY(R.string.category_geometry, Icons.Outlined.Category),
+    CALCULUS(R.string.category_calculus, Icons.AutoMirrored.Outlined.ShowChart),
+    NUMBERS(R.string.category_numbers, Icons.Outlined.Numbers),
+    UNITS(R.string.category_units, Icons.Outlined.Straighten),
+    GRAPHS(R.string.category_graphs, Icons.Outlined.Timeline),
+}
+
+/**
+ * How a tool appears in the hub. [keywords] is a comma-separated string
+ * resource of synonyms, so a search for "ggT" or "GCD" finds the same tool.
+ */
+data class ToolInfo(
+    val id: ToolId,
+    val category: ToolCategory,
+    @StringRes val title: Int,
+    @StringRes val subtitle: Int,
+    @StringRes val keywords: Int,
+)
+
+object ToolCatalog {
+
+    val tools: List<ToolInfo> = listOf(
+        ToolInfo(ToolId.GCD_LCM, ToolCategory.NUMBERS, R.string.tool_gcd_title, R.string.tool_gcd_subtitle, R.string.tool_gcd_keywords),
+        ToolInfo(ToolId.PRIME_FACTORS, ToolCategory.NUMBERS, R.string.tool_primes_title, R.string.tool_primes_subtitle, R.string.tool_primes_keywords),
+    )
+
+    fun info(id: ToolId): ToolInfo = tools.first { it.id == id }
+
+    /**
+     * Search entries with the names and keywords of every app language, so a
+     * German phone still finds "GCD" and an English one finds "ggT".
+     */
+    fun searchEntries(context: Context): List<SearchEntry<ToolId>> {
+        val languages = listOf(context) + SEARCH_LOCALES.map { localized(context, it) }
+        return tools.map { t ->
+            SearchEntry(
+                t.id,
+                names = languages.map { it.getString(t.title) }.distinct(),
+                keywords = languages.flatMap {
+                    it.getString(t.keywords).split(',') + it.getString(t.subtitle) + it.getString(t.category.title)
+                }.distinct(),
+            )
+        }
+    }
+
+    private val SEARCH_LOCALES = listOf(Locale.ENGLISH, Locale.GERMAN)
+
+    private fun localized(context: Context, locale: Locale): Context {
+        val config = Configuration(context.resources.configuration)
+        config.setLocale(locale)
+        return context.createConfigurationContext(config)
+    }
+}

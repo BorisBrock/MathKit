@@ -16,9 +16,11 @@ enum class InputKind {
 /**
  * A "lens": one of the next steps offered under a result. Lenses that
  * [opensGraph] are handled by the app (they open the Graph tab); the others
- * show their content under the result, see [SmartCalculator.lens].
+ * show their content under the result, see [SmartCalculator.lens]. A lens
+ * with a [relatedTool] also offers to continue in that tool, see
+ * [SmartCalculator.toolInput].
  */
-enum class LensId(val opensGraph: Boolean = false) {
+enum class LensId(val opensGraph: Boolean = false, val relatedTool: ToolId? = null) {
     STEPS,
     SOLVE_STEPS,
     GRAPH(opensGraph = true),
@@ -28,7 +30,7 @@ enum class LensId(val opensGraph: Boolean = false) {
     DECIMAL,
     FRACTION,
     MIXED,
-    PRIME_FACTORS,
+    PRIME_FACTORS(relatedTool = ToolId.PRIME_FACTORS),
     BASES,
     DIVISORS,
 }
@@ -237,6 +239,10 @@ class SmartCalculator(
             PlotFunction.of(expr, known, text)
         }
     }
+
+    /** What a lens's related tool starts with: the answer, as the tool expects it. */
+    fun toolInput(analysis: Analysis): String =
+        analysis.value?.let { NumberFormat.exact(it).replace('−', '-') } ?: analysis.input
 
     /** Computes what a lens shows. Lenses are computed lazily, only when tapped. */
     fun lens(analysis: Analysis, id: LensId): LensContent = try {

@@ -29,7 +29,10 @@ import io.github.borisbrock.mathkit.ui.calculate.CalculatorViewModel
 import io.github.borisbrock.mathkit.ui.graph.GraphScreen
 import io.github.borisbrock.mathkit.ui.graph.GraphViewModel
 import io.github.borisbrock.mathkit.ui.notebook.NotebookScreen
-import io.github.borisbrock.mathkit.ui.placeholder.ComingSoonScreen
+import io.github.borisbrock.mathkit.ui.tools.ToolRequest
+import io.github.borisbrock.mathkit.ui.tools.ToolsScreen
+import io.github.borisbrock.mathkit.core.ToolId
+import androidx.compose.runtime.saveable.Saver
 
 /** The four destinations. Four tabs, never more (see the project plan). */
 enum class Tab(@StringRes val label: Int, val icon: ImageVector) {
@@ -45,6 +48,7 @@ fun MathKitApp(
     graphViewModel: GraphViewModel = viewModel(),
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.CALCULATE) }
+    var toolRequest by rememberSaveable(stateSaver = ToolRequestSaver) { mutableStateOf<ToolRequest?>(null) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val graphState by graphViewModel.state.collectAsStateWithLifecycle()
 
@@ -55,7 +59,11 @@ fun MathKitApp(
                 for (t in Tab.entries) {
                     NavigationBarItem(
                         selected = tab == t,
-                        onClick = { tab = t },
+                        onClick = {
+                            // Tapping Tools again goes back to the list of tools.
+                            if (t == Tab.TOOLS && tab == Tab.TOOLS) toolRequest = null
+                            tab = t
+                        },
                         icon = { Icon(t.icon, contentDescription = null) },
                         label = { Text(stringResource(t.label)) },
                     )
@@ -71,6 +79,10 @@ fun MathKitApp(
                 onToggleAngle = viewModel::toggleAngleUnit,
                 onToggleResultForm = viewModel::toggleResultForm,
                 onStore = viewModel::storeResult,
+                onOpenTool = { id ->
+                    toolRequest = ToolRequest(id, viewModel.toolInput(), serial = System.nanoTime())
+                    tab = Tab.TOOLS
+                },
                 onLens = { lens ->
                     if (lens.opensGraph) {
                         // "Graph" sends the result to the Graph tab.
@@ -91,10 +103,14 @@ fun MathKitApp(
                 onResetView = graphViewModel::resetView,
                 modifier = modifier,
             )
-            Tab.TOOLS -> ComingSoonScreen(
-                Tab.TOOLS.icon, stringResource(R.string.tab_tools),
-                stringResource(R.string.tools_coming_soon),
-                modifier,
+            Tab.TOOLS -> ToolsScreen(
+                open = toolRequest,
+                onOpen = { toolRequest = it },
+                onUseInCalculator = {
+                    viewModel.insertText(it)
+                    tab = Tab.CALCULATE
+                },
+                modifier = modifier,
             )
             Tab.NOTEBOOK -> NotebookScreen(
                 history = state.history,
@@ -114,3 +130,9 @@ fun MathKitApp(
         }
     }
 }
+
+/** Keeps the open tool and its input across rotation. */
+private val ToolRequestSaver = Saver<ToolRequest?, List<Any>>(
+    save = { r -> if (r == null) emptyList() else listOf(r.id.name, r.input, r.serial) },
+    restore = { l -> if (l.isEmpty()) null else ToolRequest(ToolId.valueOf(l[0] as String), l[1] as String, l[2] as Long) },
+)

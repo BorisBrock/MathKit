@@ -169,7 +169,13 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
         return calculator(s.angleUnit, card.ansBefore).graphFunctions(card.analysis)
     }
 
-    fun clearHistory() {
+    /** Input for the tool a lens links to, taken from the current result. */
+    fun toolInput(): String {
+        val card = _state.value.result ?: return ""
+        return calculator(_state.value.angleUnit, card.ansBefore).toolInput(card.analysis)
+    }
+
+        fun clearHistory() {
         _state.update { it.copy(history = emptyList()) }
         persist()
     }
