@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Functions
 import androidx.compose.material.icons.outlined.Numbers
 import androidx.compose.material.icons.outlined.Percent
+import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -22,6 +23,7 @@ enum class ToolCategory(@StringRes val title: Int, val icon: ImageVector) {
     ALGEBRA(R.string.category_algebra, Icons.Outlined.Functions),
     PERCENT(R.string.category_percent, Icons.Outlined.Percent),
     GEOMETRY(R.string.category_geometry, Icons.Outlined.Category),
+    VECTORS(R.string.category_vectors, Icons.Outlined.ViewInAr),
     CALCULUS(R.string.category_calculus, Icons.AutoMirrored.Outlined.ShowChart),
     NUMBERS(R.string.category_numbers, Icons.Outlined.Numbers),
     UNITS(R.string.category_units, Icons.Outlined.Straighten),
@@ -61,6 +63,7 @@ object ToolCatalog {
         ToolInfo(ToolId.PERCENT, ToolCategory.PERCENT, R.string.tool_percent_title, R.string.tool_percent_subtitle, R.string.tool_percent_keywords),
         ToolInfo(ToolId.RULE_OF_THREE, ToolCategory.PERCENT, R.string.tool_rule3_title, R.string.tool_rule3_subtitle, R.string.tool_rule3_keywords),
         ToolInfo(ToolId.INTEREST, ToolCategory.PERCENT, R.string.tool_interest_title, R.string.tool_interest_subtitle, R.string.tool_interest_keywords),
+        ToolInfo(ToolId.VECTORS, ToolCategory.VECTORS, R.string.tool_vectors_title, R.string.tool_vectors_subtitle, R.string.tool_vectors_keywords),
     )
 
     fun info(id: ToolId): ToolInfo = tools.first { it.id == id }

@@ -229,6 +229,15 @@
     <string name="tool_interest_amount">Loan amount S</string>
     <string name="tool_interest_annuity">Annuity A per year</string>
 
+    <!-- Vectors -->
+    <string name="category_vectors">Vectors</string>
+    <string name="tool_vectors_title">Points, lines and planes</string>
+    <string name="tool_vectors_subtitle">Intersections, distances and angles in 3D</string>
+    <string name="tool_vectors_keywords">vector,vectors,analytic geometry,3d,point,line,plane,parametric form,coordinate form,normal form,normal vector,cross product,dot product,scalar product,intersection,intersection point,line of intersection,distance,angle,skew,parallel,perpendicular,orthogonal,foot of perpendicular,hesse normal form,axis intercepts</string>
+    <string name="tool_vectors_hint">A point (1|2|3), a line (1|2|3) + t(1|0|1), or a plane 2x + y − z = 4 or (1|0|0) + r(1|1|0) + s(0|1|1). Separate coordinates with | , or ;.</string>
+    <string name="tool_vectors_first">Point, line or plane</string>
+    <string name="tool_vectors_second">Second object (optional)</string>
+
     <!-- Notebook tab -->
     <string name="notebook_history">History</string>
     <string name="notebook_variables">Variables</string>

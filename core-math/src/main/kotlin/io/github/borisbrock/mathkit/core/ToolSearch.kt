@@ -20,6 +20,7 @@ enum class ToolId {
     PERCENT,
     RULE_OF_THREE,
     INTEREST,
+    VECTORS,
 }
 
 /**

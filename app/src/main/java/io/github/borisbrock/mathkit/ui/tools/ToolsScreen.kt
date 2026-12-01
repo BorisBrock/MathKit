@@ -109,6 +109,7 @@ private fun ToolContent(request: ToolRequest, onBack: () -> Unit, onUseInCalcula
         ToolId.PERCENT -> PercentTool(onBack, onUseInCalculator)
         ToolId.RULE_OF_THREE -> RuleOfThreeTool(onBack, onUseInCalculator)
         ToolId.INTEREST -> InterestTool(onBack, onUseInCalculator)
+        ToolId.VECTORS -> VectorTool(request.input, onBack, onUseInCalculator)
     }
 }
 

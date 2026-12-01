@@ -227,6 +227,15 @@
     <string name="tool_interest_amount">Kreditbetrag S</string>
     <string name="tool_interest_annuity">Annuität A pro Jahr</string>
 
+    <!-- Vektoren -->
+    <string name="category_vectors">Vektoren</string>
+    <string name="tool_vectors_title">Punkte, Geraden und Ebenen</string>
+    <string name="tool_vectors_subtitle">Lage, Schnittpunkte, Abstände und Winkel im Raum</string>
+    <string name="tool_vectors_keywords">vektor,vektoren,analytische geometrie,raum,3d,punkt,gerade,ebene,parameterform,koordinatenform,normalenform,normalenvektor,kreuzprodukt,vektorprodukt,skalarprodukt,schnittpunkt,schnittgerade,lagebeziehung,abstand,winkel,schnittwinkel,windschief,parallel,orthogonal,lotfußpunkt,punktprobe,hessesche normalform,spurpunkte,betrag</string>
+    <string name="tool_vectors_hint">Ein Punkt (1|2|3), eine Gerade (1|2|3) + t(1|0|1) oder eine Ebene 2x₁ + x₂ − x₃ = 4 bzw. (1|0|0) + r(1|1|0) + s(0|1|1). Koordinaten mit | oder ; trennen.</string>
+    <string name="tool_vectors_first">Punkt, Gerade oder Ebene</string>
+    <string name="tool_vectors_second">Zweites Objekt (optional)</string>
+
     <!-- Notebook tab -->
     <string name="notebook_history">Verlauf</string>
     <string name="notebook_variables">Variablen</string>
