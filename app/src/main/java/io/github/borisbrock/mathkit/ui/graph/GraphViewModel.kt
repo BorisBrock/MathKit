@@ -30,12 +30,12 @@ class GraphViewModel : ViewModel() {
 
     fun onDraftChange(text: String) = _state.update { it.copy(draft = text, draftError = null) }
 
-    /** Adds the typed function. [ans] is the calculator's last answer. */
-    fun addDraft(ans: Value?) {
+    /** Adds the typed function. [known] holds `ans` and the stored variables. */
+    fun addDraft(known: Map<String, Value>) {
         val text = _state.value.draft
         if (text.isBlank()) return
         try {
-            val f = PlotFunction.parse(text, ans)
+            val f = PlotFunction.parse(text, known)
             if (add(f)) _state.update { it.copy(draft = "", draftError = null) }
         } catch (e: MathError) {
             _state.update { it.copy(draftError = e.message) }

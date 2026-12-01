@@ -15,10 +15,11 @@ Early MVP (phase 1 of the plan). Working today:
 - Whole-number lenses: prime factors, binary/octal/hex, divisors
 - 2D graphs: a Graph lens on any expression in `x` (and "Graph both sides" on equations), pan and pinch-zoom, up to six functions in colour-blind-safe colours, asymptotes and undefined regions drawn correctly
 - Scientific functions (degrees and radians), powers, roots, factorial, percent, `ans`
-- Four tabs: Calculate, Graph, Tools, Notebook (session history); Tools is a placeholder for now
+- Notebook: every calculation kept on the device and grouped by day; Store any result in a letter (a, b, c, …) and use it in any input, including graphs
+- Four tabs: Calculate, Graph, Tools, Notebook; Tools is a placeholder for now
 - Dark mode, no network permission
 
-Next up: persistent Notebook with variables, a 2D math renderer, and systems of linear equations.
+Next up: systems of linear equations, then a 2D math renderer.
 
 ## Project layout
 

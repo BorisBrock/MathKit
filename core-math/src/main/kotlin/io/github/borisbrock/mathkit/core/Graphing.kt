@@ -80,20 +80,20 @@ class PlotFunction private constructor(val expr: Expr, private val constants: Ma
     companion object {
         /**
          * Parses a function for the Graph tab. Accepts "x^2", "y = x^2" and "f(x) = x^2".
-         * @param ans the previous answer, usable as a constant.
+         * @param known values for `ans` and stored variables, usable as constants.
          */
-        fun parse(input: String, ans: Value? = null): PlotFunction {
+        fun parse(input: String, known: Map<String, Value> = emptyMap()): PlotFunction {
             val trimmed = input.trim()
             val body = PREFIX.find(trimmed)?.let { trimmed.substring(it.range.last + 1) } ?: trimmed
             val expr = Parser.parseExpression(body)
-            val unknown = expr.variables() - "x" - "ans"
+            val unknown = expr.variables() - "x" - known.keys
+            if ("ans" in unknown) throw MathError("No previous answer yet")
             if (unknown.isNotEmpty()) throw MathError("Unknown variable ${unknown.first()}. Graphs use x.")
-            if (expr.uses("ans") && ans == null) throw MathError("No previous answer yet")
-            return of(expr, ans)
+            return of(expr, known)
         }
 
-        fun of(expr: Expr, ans: Value? = null) =
-            PlotFunction(expr, buildMap { ans?.let { put("ans", it.toDouble()) } })
+        fun of(expr: Expr, known: Map<String, Value> = emptyMap()) =
+            PlotFunction(expr, known.mapValues { it.value.toDouble() })
 
         private val PREFIX = Regex("""^(y|f\s*\(\s*x\s*\))\s*=""", RegexOption.IGNORE_CASE)
     }

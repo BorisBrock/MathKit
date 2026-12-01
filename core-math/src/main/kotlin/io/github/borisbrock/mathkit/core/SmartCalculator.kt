@@ -65,9 +65,16 @@ sealed interface CalcResult {
 class SmartCalculator(
     private val angleUnit: AngleUnit = AngleUnit.DEGREES,
     private val ans: Value? = null,
+    /** Stored variables, see [Variables]. */
+    private val variables: Map<String, Value> = emptyMap(),
 ) {
 
-    private val evaluator = Evaluator(angleUnit, buildMap { ans?.let { put("ans", it) } })
+    private val known: Map<String, Value> = buildMap {
+        putAll(variables)
+        ans?.let { put("ans", it) }
+    }
+
+    private val evaluator = Evaluator(angleUnit, known)
 
     fun analyze(input: String): CalcResult = try {
         CalcResult.Ok(analyzeOrThrow(input.trim()))
@@ -96,8 +103,8 @@ class SmartCalculator(
             is ParsedInput.Expression -> parsed.expr.variables()
             is ParsedInput.Equation -> parsed.left.variables() + parsed.right.variables()
         }
-        (vars - "x" - "ans").firstOrNull()?.let {
-            throw MathError("Unknown variable $it. Use x for equations.")
+        (vars - "x" - "ans" - variables.keys).firstOrNull()?.let {
+            throw MathError("Unknown variable $it. Use x for equations, or store a value in $it first.")
         }
         return when (parsed) {
             is ParsedInput.Equation -> equation(input, parsed)
@@ -179,8 +186,8 @@ class SmartCalculator(
 
     /** The functions a graph lens plots: the expression itself, or both sides of an equation. */
     fun graphFunctions(analysis: Analysis): List<PlotFunction> = when (val p = analysis.parsed) {
-        is ParsedInput.Expression -> listOf(PlotFunction.of(p.expr, ans))
-        is ParsedInput.Equation -> listOf(PlotFunction.of(p.left, ans), PlotFunction.of(p.right, ans))
+        is ParsedInput.Expression -> listOf(PlotFunction.of(p.expr, known))
+        is ParsedInput.Equation -> listOf(PlotFunction.of(p.left, known), PlotFunction.of(p.right, known))
     }
 
     /** Computes what a lens shows. Lenses are computed lazily, only when tapped. */
@@ -209,7 +216,7 @@ class SmartCalculator(
             LensId.CHECK -> {
                 val eq = a.parsed as ParsedInput.Equation
                 val x = requireNotNull(v)
-                val withX = Evaluator(angleUnit, buildMap { ans?.let { put("ans", it) }; put("x", x) })
+                val withX = Evaluator(angleUnit, known + ("x" to x))
                 val l = withX.eval(eq.left)
                 val r = withX.eval(eq.right)
                 val ok = valuesEqual(l, r)

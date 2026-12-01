@@ -1,6 +1,12 @@
 package io.github.borisbrock.mathkit.ui.calculate
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.borisbrock.mathkit.data.HistoryEntry
+import io.github.borisbrock.mathkit.data.NotebookData
+import io.github.borisbrock.mathkit.data.NotebookStore
+import io.github.borisbrock.mathkit.data.StoredVariable
 import io.github.borisbrock.mathkit.core.Analysis
 import io.github.borisbrock.mathkit.core.AngleUnit
 import io.github.borisbrock.mathkit.core.CalcResult
@@ -9,12 +15,17 @@ import io.github.borisbrock.mathkit.core.LensId
 import io.github.borisbrock.mathkit.core.PlotFunction
 import io.github.borisbrock.mathkit.core.SmartCalculator
 import io.github.borisbrock.mathkit.core.Value
+import io.github.borisbrock.mathkit.core.Variables
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-
-data class HistoryEntry(val id: Long, val input: String, val answer: String)
 
 /** A confirmed result on the result card. */
 data class ResultCard(
@@ -34,6 +45,7 @@ data class CalculatorUiState(
     val error: String? = null,
     val angleUnit: AngleUnit = AngleUnit.DEGREES,
     val history: List<HistoryEntry> = emptyList(),
+    val variables: List<StoredVariable> = emptyList(),
 )
 
 sealed interface KeyAction {
@@ -46,10 +58,10 @@ sealed interface KeyAction {
 }
 
 /**
- * State holder for the Calculate tab. History lives here for now and is shown
- * on the Notebook tab; it moves to Room storage in a later step.
+ * State holder for the Calculate and Notebook tabs. History, stored variables,
+ * `ans` and the angle unit are saved on the device and survive restarts.
  */
-class CalculatorViewModel : ViewModel() {
+class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _state = MutableStateFlow(CalculatorUiState())
     val state: StateFlow<CalculatorUiState> = _state.asStateFlow()
@@ -57,10 +69,42 @@ class CalculatorViewModel : ViewModel() {
     private var ans: Value? = null
     private var nextId = 1L
 
-    /** The latest answer, usable as `ans` in other tabs. */
-    val lastAnswer: Value? get() = ans
+    private val store = NotebookStore(File(app.filesDir, "notebook.json"))
+    private val saveLock = Mutex()
 
-    private fun calculator(unit: AngleUnit = _state.value.angleUnit) = SmartCalculator(unit, ans)
+    init {
+        viewModelScope.launch {
+            val data = withContext(Dispatchers.IO) { store.load() }
+            ans = data.ans
+            nextId = (data.history.maxOfOrNull { it.id } ?: 0) + 1
+            // Keep anything calculated while the file was loading.
+            _state.update {
+                it.copy(
+                    history = it.history + data.history,
+                    variables = (data.variables.filterNot { v -> it.variables.any { it.name == v.name } } + it.variables).sortedBy { v -> v.name },
+                    angleUnit = data.angleUnit,
+                )
+            }
+        }
+    }
+
+    private val variableValues: Map<String, Value>
+        get() = _state.value.variables.associate { it.name to it.value }
+
+    /** `ans` and the stored variables, for parsing input on other tabs. */
+    val knownValues: Map<String, Value>
+        get() = variableValues + listOfNotNull(ans?.let { "ans" to it })
+
+    private fun calculator(unit: AngleUnit = _state.value.angleUnit, ansValue: Value? = ans) =
+        SmartCalculator(unit, ansValue, variableValues)
+
+    private fun persist() {
+        val s = _state.value
+        val data = NotebookData(s.history, s.variables, ans, s.angleUnit)
+        viewModelScope.launch(Dispatchers.IO) {
+            saveLock.withLock { store.save(data) }
+        }
+    }
 
     fun onKey(action: KeyAction) {
         when (action) {
@@ -81,6 +125,7 @@ class CalculatorViewModel : ViewModel() {
             val unit = if (it.angleUnit == AngleUnit.DEGREES) AngleUnit.RADIANS else AngleUnit.DEGREES
             it.copy(angleUnit = unit, preview = calculator(unit).preview(it.input))
         }
+        persist()
     }
 
     /** Taps on the result switch between exact and decimal form. */
@@ -98,7 +143,7 @@ class CalculatorViewModel : ViewModel() {
             if (card.openLens == id) {
                 s.copy(result = card.copy(openLens = null, lensContent = null))
             } else {
-                val content = SmartCalculator(s.angleUnit, card.ansBefore).lens(card.analysis, id)
+                val content = calculator(s.angleUnit, card.ansBefore).lens(card.analysis, id)
                 s.copy(result = card.copy(openLens = id, lensContent = content))
             }
         }
@@ -121,10 +166,32 @@ class CalculatorViewModel : ViewModel() {
     fun graphFunctions(): List<PlotFunction> {
         val s = _state.value
         val card = s.result ?: return emptyList()
-        return SmartCalculator(s.angleUnit, card.ansBefore).graphFunctions(card.analysis)
+        return calculator(s.angleUnit, card.ansBefore).graphFunctions(card.analysis)
     }
 
-    fun clearHistory() = _state.update { it.copy(history = emptyList()) }
+    fun clearHistory() {
+        _state.update { it.copy(history = emptyList()) }
+        persist()
+    }
+
+    /** Stores the current result in a variable, for example a = 3/4. */
+    fun storeResult(name: String) {
+        val value = _state.value.result?.analysis?.value ?: return
+        if (!Variables.isStorable(name)) return
+        _state.update { s ->
+            val others = s.variables.filterNot { it.name == name }
+            s.copy(variables = (others + StoredVariable(name, value)).sortedBy { it.name })
+        }
+        persist()
+    }
+
+    fun deleteVariable(name: String) {
+        _state.update { s -> s.copy(variables = s.variables.filterNot { it.name == name }) }
+        persist()
+    }
+
+    /** Types text (for example a variable name from the Notebook) at the cursor. */
+    fun insertText(text: String) = insert(text)
 
     private fun insert(text: String) {
         val s = _state.value
@@ -170,10 +237,16 @@ class CalculatorViewModel : ViewModel() {
         when (val r = calculator().analyze(s.input)) {
             is CalcResult.Ok -> {
                 r.analysis.value?.let { ans = it }
-                val entry = HistoryEntry(nextId++, s.input, r.analysis.answer)
+                val entry = HistoryEntry(nextId++, s.input, r.analysis.answer, System.currentTimeMillis())
                 _state.update {
-                    it.copy(result = ResultCard(r.analysis, ansBefore), error = null, preview = null, history = listOf(entry) + it.history)
+                    it.copy(
+                        result = ResultCard(r.analysis, ansBefore),
+                        error = null,
+                        preview = null,
+                        history = (listOf(entry) + it.history).take(NotebookStore.MAX_HISTORY),
+                    )
                 }
+                persist()
             }
             is CalcResult.Error -> _state.update { it.copy(error = r.message, result = null) }
         }
