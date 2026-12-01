@@ -1,5 +1,6 @@
 package io.github.borisbrock.mathkit.ui.tools
 
+import io.github.borisbrock.mathkit.ui.readableWidth
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -96,7 +97,7 @@ private fun ToolsHub(onPick: (ToolId) -> Unit, modifier: Modifier = Modifier) {
     val entries = remember(locale) { ToolCatalog.searchEntries(context) }
     val found = remember(query, entries) { ToolSearch.search(entries, query).map(ToolCatalog::info) }
 
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().readableWidth()) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },

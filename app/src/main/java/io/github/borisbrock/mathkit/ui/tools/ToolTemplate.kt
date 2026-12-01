@@ -1,5 +1,6 @@
 package io.github.borisbrock.mathkit.ui.tools
 
+import io.github.borisbrock.mathkit.ui.readableWidth
 import androidx.compose.foundation.layout.Arrangement
 import io.github.borisbrock.mathkit.ui.MathText
 import androidx.compose.foundation.layout.Column
@@ -52,7 +53,7 @@ fun ToolScaffold(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().readableWidth()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,

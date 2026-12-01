@@ -4,6 +4,18 @@ import io.github.borisbrock.mathkit.R
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
+import io.github.borisbrock.mathkit.data.SettingsStore
+import io.github.borisbrock.mathkit.ui.onboarding.IntroScreen
+import io.github.borisbrock.mathkit.ui.settings.SettingsScreen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.outlined.Apps
@@ -44,90 +56,139 @@ enum class Tab(@StringRes val label: Int, val icon: ImageVector) {
 
 @Composable
 fun MathKitApp(
+    settingsStore: SettingsStore,
     viewModel: CalculatorViewModel = viewModel(),
     graphViewModel: GraphViewModel = viewModel(),
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.CALCULATE) }
     var toolRequest by rememberSaveable(stateSaver = ToolRequestSaver) { mutableStateOf<ToolRequest?>(null) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val graphState by graphViewModel.state.collectAsStateWithLifecycle()
+    val settings by settingsStore.settings.collectAsStateWithLifecycle()
+
+    if (!settings.introSeen) {
+        IntroScreen(onDone = { settingsStore.setIntroSeen(true) })
+        return
+    }
+
+    // Phones get a bottom bar; tablets and landscape get a rail on the side.
+    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val selectTab: (Tab) -> Unit = { t ->
+        // Tapping Tools again goes back to the list of tools.
+        if (t == Tab.TOOLS && tab == Tab.TOOLS) toolRequest = null
+        tab = t
+        showSettings = false
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                for (t in Tab.entries) {
-                    NavigationBarItem(
-                        selected = tab == t,
-                        onClick = {
-                            // Tapping Tools again goes back to the list of tools.
-                            if (t == Tab.TOOLS && tab == Tab.TOOLS) toolRequest = null
-                            tab = t
-                        },
-                        icon = { Icon(t.icon, contentDescription = null) },
-                        label = { Text(stringResource(t.label)) },
-                    )
+            if (!wide) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    for (t in Tab.entries) {
+                        NavigationBarItem(
+                            selected = tab == t && !showSettings,
+                            onClick = { selectTab(t) },
+                            icon = { Icon(t.icon, contentDescription = null) },
+                            label = { Text(stringResource(t.label)) },
+                        )
+                    }
                 }
             }
         },
     ) { padding ->
-        val modifier = Modifier.padding(padding)
-        when (tab) {
-            Tab.CALCULATE -> CalculateScreen(
-                state = state,
-                onKey = viewModel::onKey,
-                onToggleAngle = viewModel::toggleAngleUnit,
-                onToggleResultForm = viewModel::toggleResultForm,
-                onStore = viewModel::storeResult,
-                onOpenTool = { id ->
-                    toolRequest = ToolRequest(id, viewModel.toolInput(), serial = System.nanoTime())
-                    tab = Tab.TOOLS
-                },
-                onLens = { lens ->
-                    if (lens.opensGraph) {
-                        // "Graph" sends the result to the Graph tab.
-                        graphViewModel.addAll(viewModel.graphFunctions())
-                        tab = Tab.GRAPH
-                    } else {
-                        viewModel.onLens(lens)
+        Row(Modifier.fillMaxSize().padding(padding)) {
+            if (wide) {
+                NavigationRail(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    windowInsets = WindowInsets(0),
+                    modifier = Modifier.fillMaxHeight(),
+                ) {
+                    Spacer(Modifier.weight(1f))
+                    for (t in Tab.entries) {
+                        NavigationRailItem(
+                            selected = tab == t && !showSettings,
+                            onClick = { selectTab(t) },
+                            icon = { Icon(t.icon, contentDescription = null) },
+                            label = { Text(stringResource(t.label)) },
+                            modifier = Modifier.padding(vertical = 4.dp),
+                        )
                     }
-                },
-                modifier = modifier,
-            )
-            Tab.GRAPH -> GraphScreen(
-                state = graphState,
-                onDraftChange = graphViewModel::onDraftChange,
-                onAdd = { graphViewModel.addDraft(viewModel.knownValues) },
-                onRemove = graphViewModel::remove,
-                onViewportChange = graphViewModel::setViewport,
-                onResetView = graphViewModel::resetView,
-                onToggleAnalysis = graphViewModel::toggleAnalysis,
-                modifier = modifier,
-            )
-            Tab.TOOLS -> ToolsScreen(
-                open = toolRequest,
-                onOpen = { toolRequest = it },
-                onUseInCalculator = {
-                    viewModel.insertText(it)
-                    tab = Tab.CALCULATE
-                },
-                modifier = modifier,
-            )
-            Tab.NOTEBOOK -> NotebookScreen(
-                history = state.history,
-                variables = state.variables,
-                onReuse = {
-                    viewModel.reuse(it)
-                    tab = Tab.CALCULATE
-                },
-                onClearHistory = viewModel::clearHistory,
-                onInsertVariable = {
-                    viewModel.insertText(it)
-                    tab = Tab.CALCULATE
-                },
-                onDeleteVariable = viewModel::deleteVariable,
-                modifier = modifier,
-            )
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+            val modifier = Modifier.weight(1f).fillMaxHeight()
+            if (showSettings) {
+                SettingsScreen(
+                    store = settingsStore,
+                    angleUnit = state.angleUnit,
+                    onAngleUnit = viewModel::setAngleUnit,
+                    onShowIntro = {
+                        showSettings = false
+                        settingsStore.setIntroSeen(false)
+                    },
+                    onBack = { showSettings = false },
+                    modifier = modifier,
+                )
+            } else when (tab) {
+                Tab.CALCULATE -> CalculateScreen(
+                    state = state,
+                    onKey = viewModel::onKey,
+                    onToggleAngle = viewModel::toggleAngleUnit,
+                    onToggleResultForm = viewModel::toggleResultForm,
+                    onStore = viewModel::storeResult,
+                    onOpenTool = { id ->
+                        toolRequest = ToolRequest(id, viewModel.toolInput(), serial = System.nanoTime())
+                        tab = Tab.TOOLS
+                    },
+                    onLens = { lens ->
+                        if (lens.opensGraph) {
+                            // "Graph" sends the result to the Graph tab.
+                            graphViewModel.addAll(viewModel.graphFunctions())
+                            tab = Tab.GRAPH
+                        } else {
+                            viewModel.onLens(lens)
+                        }
+                    },
+                    onOpenSettings = { showSettings = true },
+                    modifier = modifier,
+                )
+                Tab.GRAPH -> GraphScreen(
+                    state = graphState,
+                    onDraftChange = graphViewModel::onDraftChange,
+                    onAdd = { graphViewModel.addDraft(viewModel.knownValues) },
+                    onRemove = graphViewModel::remove,
+                    onViewportChange = graphViewModel::setViewport,
+                    onResetView = graphViewModel::resetView,
+                    onToggleAnalysis = graphViewModel::toggleAnalysis,
+                    modifier = modifier,
+                )
+                Tab.TOOLS -> ToolsScreen(
+                    open = toolRequest,
+                    onOpen = { toolRequest = it },
+                    onUseInCalculator = {
+                        viewModel.insertText(it)
+                        tab = Tab.CALCULATE
+                    },
+                    modifier = modifier,
+                )
+                Tab.NOTEBOOK -> NotebookScreen(
+                    history = state.history,
+                    variables = state.variables,
+                    onReuse = {
+                        viewModel.reuse(it)
+                        tab = Tab.CALCULATE
+                    },
+                    onClearHistory = viewModel::clearHistory,
+                    onInsertVariable = {
+                        viewModel.insertText(it)
+                        tab = Tab.CALCULATE
+                    },
+                    onDeleteVariable = viewModel::deleteVariable,
+                    modifier = modifier,
+                )
+            }
         }
     }
 }

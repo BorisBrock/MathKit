@@ -128,6 +128,10 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
         persist()
     }
 
+    fun setAngleUnit(unit: AngleUnit) {
+        if (_state.value.angleUnit != unit) toggleAngleUnit()
+    }
+
     /** Taps on the result switch between exact and decimal form. */
     fun toggleResultForm() {
         _state.update { s ->

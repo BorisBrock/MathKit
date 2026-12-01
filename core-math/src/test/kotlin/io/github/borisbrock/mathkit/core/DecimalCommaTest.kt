@@ -33,3 +33,20 @@ class DecimalCommaTest {
         assertEquals("0,5x", I18n.with(Language.DE) { Printer.print(Parser.parseExpression("0.5x")) })
     }
 }
+
+class ShownDigitsTest {
+    @Test
+    fun decimalsFollowTheDigitsSetting() {
+        val third = Value.Exact(Rational.of(1, 3))
+        try {
+            NumberFormat.significantDigits = 6
+            assertEquals("0.333333", I18n.with(Language.EN) { NumberFormat.decimal(third) })
+            assertEquals("3.14159", I18n.with(Language.EN) { NumberFormat.decimal(Math.PI) })
+            NumberFormat.significantDigits = 2
+            assertEquals("0.3333", I18n.with(Language.EN) { NumberFormat.decimal(third) })
+        } finally {
+            NumberFormat.significantDigits = NumberFormat.SIGNIFICANT_DIGITS
+        }
+        assertEquals("0.333333333333", I18n.with(Language.EN) { NumberFormat.decimal(third) })
+    }
+}

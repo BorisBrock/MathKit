@@ -190,4 +190,39 @@
     <string name="notebook_today">Today</string>
     <string name="notebook_yesterday">Yesterday</string>
     <string name="notebook_delete_variable">Delete %1$s</string>
+
+    <!-- Settings and introduction -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_calculator">Calculator</string>
+    <string name="settings_angle">Angle unit</string>
+    <string name="settings_degrees">Degrees</string>
+    <string name="settings_radians">Radians</string>
+    <string name="settings_digits">Digits in decimal results</string>
+    <string name="settings_digits_hint">Exact results like 1/3 or √2 are not affected.</string>
+    <string name="settings_help">Help</string>
+    <string name="settings_show_intro">Show the introduction again</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_text">MathKit %1$s · free and open source (GPL-3.0)</string>
+    <string name="settings_source">Source code on GitHub</string>
+    <string name="intro_type_title">Type anything</string>
+    <string name="intro_type_body">Sums, fractions, equations or functions: one input for all of it. MathKit recognises what you typed.</string>
+    <string name="intro_type_example">2x + 3 = 7</string>
+    <string name="intro_lenses_title">Look at it differently</string>
+    <string name="intro_lenses_body">Below each result, chips show more: the steps, a decimal, prime factors or a graph.</string>
+    <string name="intro_lenses_example">Steps · Decimal · Graph</string>
+    <string name="intro_graph_title">See the curve</string>
+    <string name="intro_graph_body">Draw several functions, zoom with two fingers, and let MathKit mark roots, extrema and intersections.</string>
+    <string name="intro_graph_example">f(x) = x² − 4</string>
+    <string name="intro_tools_title">Tools for school</string>
+    <string name="intro_tools_body">Quadratic equations, triangles, derivatives, units and more. Search for any of them by name.</string>
+    <string name="intro_tools_example">Search: \"pq\", \"triangle\", \"gcd\"</string>
+    <string name="intro_skip">Skip</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_start">Get started</string>
 </resources>
