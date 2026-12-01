@@ -54,7 +54,7 @@ val BasicKeys: List<List<Key>> = listOf(
     listOf(ins("7"), ins("8"), ins("9"), ins("x", style = KeyStyle.FUNCTION), ins("×", style = KeyStyle.OPERATOR, description = R.string.key_times)),
     listOf(ins("4"), ins("5"), ins("6"), ins("a/b", "/", KeyStyle.FUNCTION, R.string.key_fraction_bar), ins("−", style = KeyStyle.OPERATOR, description = R.string.key_minus)),
     listOf(ins("1"), ins("2"), ins("3"), ins("=", style = KeyStyle.FUNCTION, description = R.string.key_equals), ins("+", style = KeyStyle.OPERATOR, description = R.string.key_plus)),
-    listOf(ins("0"), ins("."), ins("xʸ", "^", KeyStyle.FUNCTION, R.string.key_power), ins("ans", style = KeyStyle.FUNCTION, description = R.string.key_ans), Enter),
+    listOf(ins("0"), ins(".", description = R.string.key_decimal_point), ins("xʸ", "^", KeyStyle.FUNCTION, R.string.key_power), ins("ans", style = KeyStyle.FUNCTION, description = R.string.key_ans), Enter),
 )
 
 /** Scientific page: functions, constants and cursor keys. */
@@ -128,10 +128,14 @@ private fun KeyButton(key: Key, onKey: (KeyAction) -> Unit, modifier: Modifier =
     }
     val haptics = LocalHapticFeedback.current
     val description = key.description?.let { stringResource(it) }
+    // The decimal key types a comma in German; the parser reads both.
+    val isDecimalKey = key.action == KeyAction.Insert(".")
+    val label = if (isDecimalKey) stringResource(R.string.decimal_separator) else key.label
+    val action = if (isDecimalKey) KeyAction.Insert(label) else key.action
     Surface(
         onClick = {
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            onKey(key.action)
+            onKey(action)
         },
         modifier = modifier
             .padding(3.dp)
@@ -144,8 +148,8 @@ private fun KeyButton(key: Key, onKey: (KeyAction) -> Unit, modifier: Modifier =
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
-                key.label,
-                style = if (key.label.length > 2) MathType.keySmall else MathType.key,
+                label,
+                style = if (label.length > 2) MathType.keySmall else MathType.key,
                 color = Color.Unspecified,
             )
         }

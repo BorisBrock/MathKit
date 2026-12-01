@@ -180,7 +180,7 @@ object LinearSystemSolver {
             }
             else -> {
                 val values = used.associateWith { v -> rows[pivotOf.getValue(v)].rhs }
-                steps += Step(tr("Solution", "Lösung"), values.entries.joinToString(", ") { "${it.key} = ${NumberFormat.exact(it.value)}" })
+                steps += Step(tr("Solution", "Lösung"), values.entries.joinToString(listSeparator()) { "${it.key} = ${NumberFormat.exact(it.value)}" })
                 SystemSolution.Unique(values)
             }
         }

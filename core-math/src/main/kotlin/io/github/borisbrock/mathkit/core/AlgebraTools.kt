@@ -19,7 +19,7 @@ object AlgebraTools {
                     throw MathError(tr("Only linear systems can be solved so far", "Bisher lassen sich nur lineare Systeme lösen"))
                 }
                 val answer = when (val s = solved.solution) {
-                    is SystemSolution.Unique -> s.values.entries.joinToString(", ") { "${it.key} = ${NumberFormat.exact(it.value)}" }
+                    is SystemSolution.Unique -> s.values.entries.joinToString(listSeparator()) { "${it.key} = ${NumberFormat.exact(it.value)}" }
                     SystemSolution.None -> noSolution()
                     SystemSolution.Infinite -> tr("Infinitely many solutions", "Unendlich viele Lösungen")
                 }
@@ -44,7 +44,7 @@ object AlgebraTools {
                     val answers = buildList {
                         add(label to s.answer())
                         if (s.roots.any { it.exact == null }) {
-                            add(tr("Decimal", "Dezimal") to s.roots.joinToString(", ") { "≈ " + NumberFormat.decimal(it.approx) })
+                            add(tr("Decimal", "Dezimal") to s.roots.joinToString(listSeparator()) { "≈ " + NumberFormat.decimal(it.approx) })
                         }
                     }
                     ToolResult(answers, s.steps, calculatorText = single)

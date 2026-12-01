@@ -232,6 +232,6 @@ object Ticks {
         } else {
             String.format(java.util.Locale.ROOT, "%.${decimals}f", value)
         }
-        return text.replace("-", "−")
+        return localizeDecimals(text.replace("-", "−"))
     }
 }

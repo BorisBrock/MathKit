@@ -5,7 +5,10 @@ import java.math.BigInteger
 import java.math.MathContext
 import java.math.RoundingMode
 
-/** Formats numbers for display. Uses plain ASCII digits and a unicode minus sign. */
+/**
+ * Formats numbers for display. Uses plain ASCII digits and a unicode minus sign,
+ * and a decimal comma in German (see [localizeDecimals]).
+ */
 object NumberFormat {
 
     const val SIGNIFICANT_DIGITS = 12
@@ -53,10 +56,10 @@ object NumberFormat {
         if (rounded.signum() == 0) return "0"
         val exponent = rounded.precision() - rounded.scale() - 1
         if (exponent in -6 until SIGNIFICANT_DIGITS) {
-            return rounded.toPlainString().replace("-", "−")
+            return localizeDecimals(rounded.toPlainString().replace("-", "−"))
         }
         val mantissa = rounded.movePointLeft(exponent).stripTrailingZeros().toPlainString().replace("-", "−")
-        return "$mantissa × 10^${exponent.toString().replace("-", "−")}"
+        return localizeDecimals("$mantissa × 10^${exponent.toString().replace("-", "−")}")
     }
 
     /** True when the decimal form shown by [decimal] is not the full value. */

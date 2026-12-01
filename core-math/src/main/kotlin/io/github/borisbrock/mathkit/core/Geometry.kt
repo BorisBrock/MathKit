@@ -29,7 +29,7 @@ data class FigureSolution(
 fun geo(d: Double): String {
     if (d == 0.0 || !d.isFinite()) return NumberFormat.decimal(d)
     val bd = BigDecimal(d).round(MathContext(6, RoundingMode.HALF_EVEN)).stripTrailingZeros()
-    return (if (bd.scale() < 0) bd.setScale(0) else bd).toPlainString().replace("-", "−")
+    return localizeDecimals((if (bd.scale() < 0) bd.setScale(0) else bd).toPlainString().replace("-", "−"))
 }
 
 private fun deg(rad: Double) = rad * 180 / PI

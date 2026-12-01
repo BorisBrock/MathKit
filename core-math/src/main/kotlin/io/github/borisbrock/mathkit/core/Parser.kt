@@ -57,6 +57,8 @@ internal data class Token(val type: T, val text: String)
 internal class Lexer(private val s: String) {
     private val names = (Fn.names + listOf("ans", "pi")).sortedByDescending { it.length }
 
+    private fun isDecimalComma(i: Int) = i > 0 && s[i - 1].isDigit() && i + 1 < s.length && s[i + 1].isDigit()
+
     fun tokenize(): List<Token> {
         val out = mutableListOf<Token>()
         var i = 0
@@ -67,11 +69,12 @@ internal class Lexer(private val s: String) {
                 c.isDigit() || (c == '.' && i + 1 < s.length && s[i + 1].isDigit()) -> {
                     val start = i
                     var seenDot = false
-                    while (i < s.length && (s[i].isDigit() || (s[i] == '.' && !seenDot))) {
-                        if (s[i] == '.') seenDot = true
+                    while (i < s.length && (s[i].isDigit() || (s[i] == '.' && !seenDot) || (s[i] == ',' && !seenDot && isDecimalComma(i)))) {
+                        if (s[i] == '.' || s[i] == ',') seenDot = true
                         i++
                     }
-                    var text = s.substring(start, i)
+                    // A comma between digits is a German decimal comma: "0,5" is 0.5.
+                    var text = s.substring(start, i).replace(',', '.')
                     if (text.endsWith(".")) text = text.dropLast(1)
                     out += Token(T.NUMBER, text)
                 }

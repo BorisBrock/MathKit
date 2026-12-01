@@ -58,6 +58,8 @@
     <string name="key_equals">equals sign</string>
     <string name="key_power">power</string>
     <string name="key_ans">previous answer</string>
+    <string name="key_decimal_point">decimal point</string>
+    <string name="decimal_separator">.</string>
     <string name="key_pi">pi</string>
     <string name="key_sqrt">square root</string>
     <string name="key_squared">squared</string>
