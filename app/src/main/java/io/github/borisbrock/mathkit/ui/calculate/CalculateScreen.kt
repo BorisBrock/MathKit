@@ -4,6 +4,10 @@ import io.github.borisbrock.mathkit.ui.labelRes
 import io.github.borisbrock.mathkit.ui.MathText
 import io.github.borisbrock.mathkit.R
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import kotlinx.coroutines.delay
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -230,13 +234,21 @@ private fun ResultArea(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LensPanel(content: LensContent, relatedTool: ToolId?, onOpenTool: (ToolId) -> Unit) {
     val colors = MaterialTheme.colorScheme
+    // The panel opens below the result, which is often below the visible area above the keypad.
+    // Scroll it into view once it has expanded, or tapping a lens looks like it did nothing.
+    val requester = remember { BringIntoViewRequester() }
+    LaunchedEffect(content) {
+        delay(200)
+        requester.bringIntoView()
+    }
     Surface(
         color = colors.surfaceContainerLow,
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).bringIntoViewRequester(requester),
     ) {
         Column(Modifier.padding(16.dp)) {
             when (content) {
