@@ -117,14 +117,14 @@ fun ToolOutput(result: Result<ToolResult>?, onUseInCalculator: (String) -> Unit)
         )
     }
     r.onSuccess { out ->
-        ResultCard(out.answers, onUseInCalculator)
+        ResultCard(out.answers, out.calculatorText, onUseInCalculator)
         if (out.steps.isNotEmpty()) StepsCard(out.steps)
     }
 }
 
 /** The answers in large type, with Copy and "Use in calculator" for the main one. */
 @Composable
-fun ResultCard(answers: List<Pair<String, String>>, onUseInCalculator: ((String) -> Unit)?) {
+fun ResultCard(answers: List<Pair<String, String>>, calculatorText: String?, onUseInCalculator: ((String) -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     val clipboard = LocalClipboardManager.current
     Surface(color = colors.surfaceContainerLow, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
@@ -140,15 +140,15 @@ fun ResultCard(answers: List<Pair<String, String>>, onUseInCalculator: ((String)
                 )
             }
             val main = answers.firstOrNull()?.second
-            if (main != null) {
+            if (main != null && !main.contains('\n')) {
                 Row {
                     TextButton(onClick = { clipboard.setText(AnnotatedString(main)) }) {
                         Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.action_copy))
                     }
-                    if (onUseInCalculator != null) {
-                        TextButton(onClick = { onUseInCalculator(main) }) {
+                    if (onUseInCalculator != null && calculatorText != null) {
+                        TextButton(onClick = { onUseInCalculator(calculatorText) }) {
                             Icon(Icons.Outlined.Calculate, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.action_use_in_calculator))

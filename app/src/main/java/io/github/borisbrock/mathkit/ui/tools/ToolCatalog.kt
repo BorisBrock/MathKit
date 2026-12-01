@@ -41,6 +41,10 @@ data class ToolInfo(
 object ToolCatalog {
 
     val tools: List<ToolInfo> = listOf(
+        ToolInfo(ToolId.EQUATION_SOLVER, ToolCategory.ALGEBRA, R.string.tool_equation_title, R.string.tool_equation_subtitle, R.string.tool_equation_keywords),
+        ToolInfo(ToolId.QUADRATIC, ToolCategory.ALGEBRA, R.string.tool_quadratic_title, R.string.tool_quadratic_subtitle, R.string.tool_quadratic_keywords),
+        ToolInfo(ToolId.EXPAND, ToolCategory.ALGEBRA, R.string.tool_expand_title, R.string.tool_expand_subtitle, R.string.tool_expand_keywords),
+        ToolInfo(ToolId.FACTOR, ToolCategory.ALGEBRA, R.string.tool_factor_title, R.string.tool_factor_subtitle, R.string.tool_factor_keywords),
         ToolInfo(ToolId.GCD_LCM, ToolCategory.NUMBERS, R.string.tool_gcd_title, R.string.tool_gcd_subtitle, R.string.tool_gcd_keywords),
         ToolInfo(ToolId.PRIME_FACTORS, ToolCategory.NUMBERS, R.string.tool_primes_title, R.string.tool_primes_subtitle, R.string.tool_primes_keywords),
     )

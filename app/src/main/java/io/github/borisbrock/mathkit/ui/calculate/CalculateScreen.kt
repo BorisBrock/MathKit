@@ -224,7 +224,7 @@ private fun ResultArea(
             enter = fadeIn(tween(200)) + expandVertically(tween(200)),
             exit = fadeOut(tween(150)) + shrinkVertically(tween(150)),
         ) {
-            card.lensContent?.let { LensPanel(it, card.openLens?.relatedTool, onOpenTool) }
+            card.lensContent?.let { LensPanel(it, card.openLens?.relatedTool(analysis.kind), onOpenTool) }
         }
     }
 }
