@@ -1,0 +1,88 @@
+package io.github.borisbrock.mathkit.ui
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.borisbrock.mathkit.ui.calculate.CalculateScreen
+import io.github.borisbrock.mathkit.ui.calculate.CalculatorViewModel
+import io.github.borisbrock.mathkit.ui.notebook.NotebookScreen
+import io.github.borisbrock.mathkit.ui.placeholder.ComingSoonScreen
+
+/** The four destinations. Four tabs, never more (see the project plan). */
+enum class Tab(val label: String, val icon: ImageVector) {
+    CALCULATE("Calculate", Icons.Outlined.Calculate),
+    GRAPH("Graph", Icons.AutoMirrored.Outlined.ShowChart),
+    TOOLS("Tools", Icons.Outlined.Apps),
+    NOTEBOOK("Notebook", Icons.Outlined.History),
+}
+
+@Composable
+fun MathKitApp(viewModel: CalculatorViewModel = viewModel()) {
+    var tab by rememberSaveable { mutableStateOf(Tab.CALCULATE) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                for (t in Tab.entries) {
+                    NavigationBarItem(
+                        selected = tab == t,
+                        onClick = { tab = t },
+                        icon = { Icon(t.icon, contentDescription = null) },
+                        label = { Text(t.label) },
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        val modifier = Modifier.padding(padding)
+        when (tab) {
+            Tab.CALCULATE -> CalculateScreen(
+                state = state,
+                onKey = viewModel::onKey,
+                onToggleAngle = viewModel::toggleAngleUnit,
+                onToggleResultForm = viewModel::toggleResultForm,
+                onLens = viewModel::onLens,
+                modifier = modifier,
+            )
+            Tab.GRAPH -> ComingSoonScreen(
+                Tab.GRAPH.icon, "Graph",
+                "Simple 2D graphs are the next step of the MVP. Results will offer a Graph lens that opens here.",
+                modifier,
+            )
+            Tab.TOOLS -> ComingSoonScreen(
+                Tab.TOOLS.icon, "Tools",
+                "Searchable tools for algebra, geometry, calculus, units and more arrive in phase 2.",
+                modifier,
+            )
+            Tab.NOTEBOOK -> NotebookScreen(
+                history = state.history,
+                onReuse = {
+                    viewModel.reuse(it)
+                    tab = Tab.CALCULATE
+                },
+                onClear = viewModel::clearHistory,
+                modifier = modifier,
+            )
+        }
+    }
+}
