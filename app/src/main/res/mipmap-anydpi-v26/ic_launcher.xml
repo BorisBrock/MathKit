@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  The artwork is one painted image, so it is the foreground layer as a whole.
+  It is a little larger than the visible 72 dp and blends into a blurred copy
+  of itself at the edges, so any launcher mask shows no seam.
+  The monochrome layer is the white π alone, for themed icons on Android 13+.
+-->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+    <foreground android:drawable="@mipmap/ic_launcher_art" />
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />
 </adaptive-icon>
