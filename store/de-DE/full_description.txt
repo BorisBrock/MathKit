@@ -1,0 +1,36 @@
+MathKit ist ein Rechner für Schule und Studium. Tippe eine Rechnung, einen Bruch, eine Gleichung oder eine Funktion ein: MathKit erkennt, was du getippt hast, und bietet passende nächste Schritte an, zum Beispiel Rechenweg, Als Dezimalzahl, Primfaktoren oder Graph.
+
+EINE EINGABE FÜR ALLES
+• Exakte Ergebnisse: 0,1 + 0,2 ist 0,3 und 1/3 + 1/3 + 1/3 ist 1
+• Brüche mit Rechenweg Schritt für Schritt
+• Gleichungen mit Lösungsweg und Probe
+• Lineare Gleichungssysteme mit bis zu drei Unbekannten
+• Wissenschaftliche Funktionen in Grad oder Bogenmaß
+• Formeln wie im Heft, mit Brüchen, Exponenten und Wurzeln
+
+GRAPHEN
+• Bis zu sechs Funktionen gleichzeitig
+• Verschieben und Zoomen mit den Fingern
+• Nullstellen, Extrema und Schnittpunkte werden markiert
+
+20 WERKZEUGE FÜR DIE SCHULE
+• Algebra: Gleichungslöser, quadratische Gleichungen mit pq-Formel, Ausmultiplizieren, Faktorisieren
+• Prozente und Zinsen: Prozentrechnung, Dreisatz, Zinseszins, Sparplan und Kredit
+• Geometrie: Dreieck, rechtwinkliges Dreieck, Kreis, Rechteck
+• Analysis: Ableitung, Integral, Grenzwert
+• Graphen: Kurvendiskussion
+• Vektoren: Punkte, Geraden und Ebenen im Raum
+• Stochastik: Binomialverteilung mit kumulierter Tabelle
+• Zahlen: ggT und kgV, Primfaktoren
+• Einheiten: Umrechner mit 11 Kategorien
+Die Suche findet jedes Werkzeug über den Namen oder das Thema.
+
+NOTIZBUCH
+Deine Rechnungen bleiben auf deinem Gerät, nach Tagen geordnet. Speichere Ergebnisse in Buchstaben und verwende sie in jeder Eingabe.
+
+PRIVAT UND KOSTENLOS
+• Funktioniert komplett offline: Die App hat keine Internetberechtigung
+• Keine Werbung, kein Konto, kein Tracking
+• Heller und dunkler Modus
+• Deutsch und Englisch
+• Open Source unter der GPL-3.0

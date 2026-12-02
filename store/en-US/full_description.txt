@@ -1,0 +1,36 @@
+MathKit is a calculator for school and university. Type a sum, a fraction, an equation or a function: MathKit recognises what you typed and offers fitting next steps, such as Show steps, As decimal, Prime factors or Graph.
+
+ONE INPUT FOR EVERYTHING
+• Exact results: 0.1 + 0.2 is 0.3, and 1/3 + 1/3 + 1/3 is 1
+• Fractions with step-by-step explanations
+• Equations solved with steps and a check
+• Systems of linear equations with up to three unknowns
+• Scientific functions in degrees or radians
+• Formulas drawn the way you write them, with fractions, exponents and roots
+
+GRAPHS
+• Up to six functions at once
+• Pan and zoom with your fingers
+• Roots, extrema and intersections marked for you
+
+20 TOOLS FOR SCHOOL
+• Algebra: equation solver, quadratic equations, expand, factor
+• Percent and interest: percentages, rule of three, compound interest, savings plans and loans
+• Geometry: triangle, right triangle, circle, rectangle
+• Calculus: derivatives, integrals, limits
+• Graphs: curve analysis
+• Vectors: points, lines and planes in 3D
+• Probability: binomial distribution with the cumulative table
+• Numbers: GCD and LCM, prime factors
+• Units: converter with 11 categories
+Search finds each tool by its name or by the topic.
+
+NOTEBOOK
+Your calculations are kept on your device, grouped by day. Store results in letters and use them in any input.
+
+PRIVATE AND FREE
+• Works fully offline: the app has no internet permission
+• No ads, no account, no tracking
+• Light and dark mode
+• English and German
+• Open source under the GPL-3.0
