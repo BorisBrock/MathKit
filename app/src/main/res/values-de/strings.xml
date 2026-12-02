@@ -236,6 +236,17 @@
     <string name="tool_vectors_first">Punkt, Gerade oder Ebene</string>
     <string name="tool_vectors_second">Zweites Objekt (optional)</string>
 
+    <!-- Binomialverteilung -->
+    <string name="category_probability">Stochastik</string>
+    <string name="tool_binomial_title">Binomialverteilung</string>
+    <string name="tool_binomial_subtitle">Genau, höchstens oder mindestens k Treffer, mit kumulierter Tabelle</string>
+    <string name="tool_binomial_keywords">binomialverteilung,binomial,bernoulli,bernoulli-kette,bernoulli-formel,wahrscheinlichkeit,stochastik,statistik,kumuliert,kumulierte wahrscheinlichkeit,höchstens,mindestens,genau,treffer,erwartungswert,standardabweichung,varianz,verteilungstabelle,histogramm,gegenereignis</string>
+    <string name="tool_binomial_n">Anzahl der Versuche n</string>
+    <string name="tool_binomial_p">Trefferwahrscheinlichkeit p</string>
+    <string name="tool_binomial_k">Treffer k</string>
+    <string name="tool_binomial_a">Von a</string>
+    <string name="tool_binomial_b">Bis b</string>
+
     <!-- Notebook tab -->
     <string name="notebook_history">Verlauf</string>
     <string name="notebook_variables">Variablen</string>
