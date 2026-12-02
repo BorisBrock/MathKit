@@ -180,6 +180,31 @@
     <string name="tool_primes_keywords">prime factorization,prime factorisation,factorise,factorize,primes,is prime,divisors,factor tree</string>
     <string name="tool_primes_input">Whole number</string>
 
+    <!-- Percent and rule of three -->
+    <string name="category_percent">Percent and interest</string>
+    <string name="tool_percent_title">Percentages</string>
+    <string name="tool_percent_subtitle">Base, part and rate, and increases or decreases</string>
+    <string name="tool_percent_keywords" formatted="false">percent,percentage,per cent,%,rate,base value,part,discount,sale,markup,vat,tax,sales tax,tip,increase,decrease,percentage change,growth factor,price before tax</string>
+    <string name="tool_percent_mode_basic">Percent</string>
+    <string name="tool_percent_mode_change">Increase or decrease</string>
+    <string name="tool_percent_hint">Fill in two fields, the empty one is worked out.</string>
+    <string name="tool_percent_base">Base value G</string>
+    <string name="tool_percent_part">Part W</string>
+    <string name="tool_percent_rate" formatted="false">Rate p in %</string>
+    <string name="tool_percent_original">Original value G</string>
+    <string name="tool_percent_change" formatted="false">Change in % (− for a decrease)</string>
+    <string name="tool_percent_new">New value</string>
+    <string name="tool_rule3_title">Rule of three</string>
+    <string name="tool_rule3_subtitle">Proportional and inversely proportional amounts</string>
+    <string name="tool_rule3_keywords">rule of three,proportion,proportional,direct proportion,inverse proportion,inversely proportional,ratio,unitary method,unit price,cross multiplication</string>
+    <string name="tool_rule3_proportional">Proportional</string>
+    <string name="tool_rule3_inverse">Inversely proportional</string>
+    <string name="tool_rule3_hint_proportional">More of one means more of the other: 3 notebooks cost 4.50, so 5 cost?</string>
+    <string name="tool_rule3_hint_inverse">More of one means less of the other: 4 workers need 6 days, so 3 need?</string>
+    <string name="tool_rule3_amount">Amount</string>
+    <string name="tool_rule3_value">Belongs to</string>
+    <string name="tool_rule3_new_amount">New amount</string>
+
     <!-- Notebook tab -->
     <string name="notebook_history">History</string>
     <string name="notebook_variables">Variables</string>
