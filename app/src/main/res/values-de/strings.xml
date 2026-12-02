@@ -203,6 +203,30 @@
     <string name="tool_rule3_value">Entspricht</string>
     <string name="tool_rule3_new_amount">Neue Größe</string>
 
+    <!-- Zinsen -->
+    <string name="tool_interest_title">Zinsrechnung</string>
+    <string name="tool_interest_subtitle">Zinsen, Zinseszins, Sparplan und Kredit</string>
+    <string name="tool_interest_keywords">zinsen,zins,zinsrechnung,zinssatz,zinseszins,kapital,anfangskapital,endkapital,tageszinsen,jahreszinsen,sparplan,sparen,ratensparen,einzahlung,kredit,darlehen,annuität,annuitätendarlehen,tilgung,tilgungsplan,rate,verdopplungszeit,bank,geld,finanzen</string>
+    <string name="tool_interest_mode_simple">Zinsen</string>
+    <string name="tool_interest_mode_compound">Zinseszins</string>
+    <string name="tool_interest_mode_savings">Sparplan</string>
+    <string name="tool_interest_mode_loan">Kredit</string>
+    <string name="tool_interest_hint_simple">Zwei von Kapital, Zinssatz und Zinsen eingeben. Tage leer lassen für ein Jahr.</string>
+    <string name="tool_interest_hint_compound">Drei Felder ausfüllen, das leere wird berechnet.</string>
+    <string name="tool_interest_hint_savings">Die Rate wird jeweils am Jahresanfang eingezahlt.</string>
+    <string name="tool_interest_hint_loan">Jedes Jahr dieselbe Zahlung (Annuität). Laufzeit oder Annuität angeben.</string>
+    <string name="tool_interest_capital">Kapital K</string>
+    <string name="tool_interest_rate" formatted="false">Zinssatz p in %</string>
+    <string name="tool_interest_interest">Zinsen Z</string>
+    <string name="tool_interest_days">Tage t (360 = 1 Jahr)</string>
+    <string name="tool_interest_start">Anfangskapital K₀</string>
+    <string name="tool_interest_years">Laufzeit n in Jahren</string>
+    <string name="tool_interest_end">Endkapital Kₙ</string>
+    <string name="tool_interest_deposit">Sparrate R pro Jahr</string>
+    <string name="tool_interest_start_optional">Anfangskapital K₀ (optional)</string>
+    <string name="tool_interest_amount">Kreditbetrag S</string>
+    <string name="tool_interest_annuity">Annuität A pro Jahr</string>
+
     <!-- Notebook tab -->
     <string name="notebook_history">Verlauf</string>
     <string name="notebook_variables">Variablen</string>

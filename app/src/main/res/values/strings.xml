@@ -205,6 +205,30 @@
     <string name="tool_rule3_value">Belongs to</string>
     <string name="tool_rule3_new_amount">New amount</string>
 
+    <!-- Interest -->
+    <string name="tool_interest_title">Interest</string>
+    <string name="tool_interest_subtitle">Simple and compound interest, savings plans and loans</string>
+    <string name="tool_interest_keywords">interest,simple interest,compound interest,interest rate,capital,principal,savings,savings plan,deposit,loan,mortgage,annuity,repayment,repayment plan,amortization,amortisation,doubling time,bank,finance,money</string>
+    <string name="tool_interest_mode_simple">Interest</string>
+    <string name="tool_interest_mode_compound">Compound</string>
+    <string name="tool_interest_mode_savings">Savings plan</string>
+    <string name="tool_interest_mode_loan">Loan</string>
+    <string name="tool_interest_hint_simple">Fill in two of capital, rate and interest. Leave the days empty for one year.</string>
+    <string name="tool_interest_hint_compound">Fill in three fields, the empty one is worked out.</string>
+    <string name="tool_interest_hint_savings">The deposit is paid in at the start of each year.</string>
+    <string name="tool_interest_hint_loan">Same payment every year (annuity). Give the years or the annuity.</string>
+    <string name="tool_interest_capital">Capital K</string>
+    <string name="tool_interest_rate" formatted="false">Interest rate p in %</string>
+    <string name="tool_interest_interest">Interest Z</string>
+    <string name="tool_interest_days">Days t (360 = 1 year)</string>
+    <string name="tool_interest_start">Starting capital K₀</string>
+    <string name="tool_interest_years">Years n</string>
+    <string name="tool_interest_end">Final capital Kₙ</string>
+    <string name="tool_interest_deposit">Deposit R per year</string>
+    <string name="tool_interest_start_optional">Starting capital K₀ (optional)</string>
+    <string name="tool_interest_amount">Loan amount S</string>
+    <string name="tool_interest_annuity">Annuity A per year</string>
+
     <!-- Notebook tab -->
     <string name="notebook_history">History</string>
     <string name="notebook_variables">Variables</string>

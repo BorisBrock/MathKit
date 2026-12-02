@@ -9,7 +9,12 @@ data class ToolResult(
     val steps: List<Step> = emptyList(),
     /** What "To calculator" types into the calculator, or null when the answer is not a value. */
     val calculatorText: String? = null,
+    /** A plan or value table shown under the result, for example a repayment plan. */
+    val table: ToolTable? = null,
 )
+
+/** A small table: a title, column headers and rows of already formatted cells. */
+data class ToolTable(val title: String, val headers: List<String>, val rows: List<List<String>>)
 
 /** Greatest common divisor, least common multiple and prime factorisation, with steps. */
 object NumberTools {

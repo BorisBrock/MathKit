@@ -108,6 +108,7 @@ private fun ToolContent(request: ToolRequest, onBack: () -> Unit, onUseInCalcula
         ToolId.PRIME_FACTORS -> PrimeFactorsTool(request.input, onBack, onUseInCalculator)
         ToolId.PERCENT -> PercentTool(onBack, onUseInCalculator)
         ToolId.RULE_OF_THREE -> RuleOfThreeTool(onBack, onUseInCalculator)
+        ToolId.INTEREST -> InterestTool(onBack, onUseInCalculator)
     }
 }
 

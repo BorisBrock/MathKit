@@ -19,6 +19,7 @@ enum class ToolId {
     PRIME_FACTORS,
     PERCENT,
     RULE_OF_THREE,
+    INTEREST,
 }
 
 /**
