@@ -24,20 +24,24 @@ private class ExprPrinter(private val slash: Boolean) {
             val p = if (e.op == Op.DIV && isFraction(e)) 3 else e.op.precedence
             val text = when (e.op) {
                 // Right side of - and / needs parentheses at equal precedence: a − (b − c).
-                Op.ADD, Op.SUB -> print(e.left, p) + " ${e.op.symbol} " + print(e.right, p + 1)
+                Op.ADD, Op.SUB -> print(e.left, p) + " ${e.op.symbol} " + right(e, p + 1)
                 // Whole-number fractions print as "3/4", other divisions as "a ÷ b".
                 Op.DIV -> if (isFraction(e)) print(e.left, 0) + "/" + print(e.right, 0)
-                else if (slash) print(e.left, p) + "/" + print(e.right, p + 1)
-                else print(e.left, p) + " ÷ " + print(e.right, p + 1)
+                else if (slash) print(e.left, p) + "/" + right(e, p + 1)
+                else print(e.left, p) + " ÷ " + right(e, p + 1)
                 Op.MUL ->
-                    if (e.implicit || isCoefficientTimesVariable(e)) print(e.left, p) + print(e.right, p + 1)
-                    else print(e.left, p) + " × " + print(e.right, p + 1)
+                    if (e.implicit || isCoefficientTimesVariable(e)) print(e.left, p) + right(e, p + 1)
+                    else print(e.left, p) + " × " + right(e, p + 1)
                 // Power is right associative.
                 Op.POW -> print(e.left, p + 1) + "^" + print(e.right, p)
             }
             wrap(text, p < parentPrecedence)
         }
     }
+
+    /** The right operand, with a negative number in brackets: 2 × (−3), not 2 × −3. */
+    private fun right(e: Expr.Bin, precedence: Int) =
+        if (e.right is Expr.Neg) "(" + print(e.right, 0) + ")" else print(e.right, precedence)
 
     private fun isFraction(e: Expr.Bin) = e.left is Expr.Num && e.right is Expr.Num
 

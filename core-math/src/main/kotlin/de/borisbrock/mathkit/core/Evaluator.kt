@@ -16,6 +16,9 @@ class Evaluator(
     private val variables: Map<String, Value> = emptyMap(),
 ) {
 
+    /** The same evaluator with one more variable, for example x = 25 when checking a solution. */
+    fun with(name: String, value: Value) = Evaluator(angleUnit, variables + (name to value))
+
     fun eval(e: Expr): Value = when (e) {
         is Expr.Num -> Value.Exact(e.value)
         is Expr.Const -> Value.Approx(if (e.name == "pi") Math.PI else Math.E)

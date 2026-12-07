@@ -106,8 +106,8 @@
 
     <string name="tool_expression_input">Expression in x</string>
     <string name="tool_equation_title">Equation solver</string>
-    <string name="tool_equation_subtitle">Linear, quadratic and polynomial equations, and linear systems</string>
-    <string name="tool_equation_keywords">solve,equation,solver,roots,zeros,find x,polynomial equation,cubic,linear system,system of equations,simultaneous equations</string>
+    <string name="tool_equation_subtitle">Linear, polynomial, root, absolute value, exponential and log equations, and linear systems</string>
+    <string name="tool_equation_keywords">solve,equation,solver,roots,zeros,find x,polynomial equation,cubic,radical equation,square root equation,absolute value equation,exponential equation,logarithmic equation,linear system,system of equations,simultaneous equations</string>
     <string name="tool_equation_input">Equation in x, or a system with ;</string>
     <string name="tool_quadratic_title">Quadratic equation</string>
     <string name="tool_quadratic_subtitle">Solutions, vertex and vertex form of ax² + bx + c</string>

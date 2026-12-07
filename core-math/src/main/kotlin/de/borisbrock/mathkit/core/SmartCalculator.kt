@@ -199,7 +199,10 @@ class SmartCalculator(
             is LinearSolution.Unique -> {
                 val lenses = listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH, LensId.CHECK)
                 val alt = if (s.x is Value.Exact && !s.x.r.isInteger) "x = " + decimalText(s.x) else null
-                Analysis(input, InputKind.EQUATION, "x = " + NumberFormat.exact(s.x), alt, s.x, lenses, parsed, evaluator)
+                // π·x = 2 has an approximate solution: "x ≈ 0.636619772368", not "x = …".
+                val answer = if (s.x is Value.Approx) "x " + decimalText(s.x).let { if (it.startsWith("≈")) it else "= $it" }
+                else "x = " + NumberFormat.exact(s.x)
+                Analysis(input, InputKind.EQUATION, answer, alt, s.x, lenses, parsed, evaluator)
             }
             LinearSolution.None ->
                 Analysis(input, InputKind.EQUATION, noSolution(), null, null, listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH), parsed, evaluator)
@@ -210,18 +213,32 @@ class SmartCalculator(
 
     private fun polynomialEquation(input: String, parsed: ParsedInput.Equation): Analysis {
         val isPolynomial = Algebra.polynomial(parsed.left, evaluator) != null && Algebra.polynomial(parsed.right, evaluator) != null
-        if (!isPolynomial) {
-            // No exact solver for this yet, but the graph shows where both sides meet.
-            return Analysis(input, InputKind.EQUATION, tr("No exact solver yet", "Noch kein exakter Löser"), null, null, listOf(LensId.GRAPH_BOTH), parsed, evaluator)
-        }
+        if (!isPolynomial) return generalEquation(input, parsed)
         val solved = Algebra.solve(parsed.left, parsed.right, evaluator)
         val roots = solved.roots
         val single = roots.singleOrNull()?.exact?.let { Value.Exact(it) }
-        val decimals = if (roots.any { it.exact == null || !it.exact.isInteger }) {
-            roots.joinToString(listSeparator()) { "≈ " + NumberFormat.decimal(it.approx) }.let { if (roots.size == 1) "x $it" else it }
-        } else null
         val lenses = listOfNotNull(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH, LensId.CHECK.takeIf { single != null })
-        return Analysis(input, InputKind.EQUATION, solved.answer(), decimals, single, lenses, parsed, evaluator)
+        val answer = solved.answer()
+        return Analysis(input, InputKind.EQUATION, answer, decimalRoots(roots)?.takeIf { it != answer }, single, lenses, parsed, evaluator)
+    }
+
+    /** Roots, absolute values, logarithms, powers of x and more, see [EquationSolver]. */
+    private fun generalEquation(input: String, parsed: ParsedInput.Equation): Analysis {
+        val solved = EquationSolver.solve(parsed.left, parsed.right, evaluator)
+            // No solver for this yet (for example sin(x) = 0.5), but the graph shows where both sides meet.
+            ?: return Analysis(input, InputKind.EQUATION, tr("No exact solver yet", "Noch kein exakter Löser"), null, null, listOf(LensId.GRAPH_BOTH), parsed, evaluator)
+        val roots = solved.roots
+        val single = roots.singleOrNull()?.let { r -> r.exact?.let { Value.Exact(it) } ?: Value.Approx(r.approx) }
+        val lenses = listOfNotNull(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH, LensId.CHECK.takeIf { single != null })
+        val answer = solved.answer()
+        val decimals = if (solved.numeric) null else decimalRoots(roots)?.takeIf { it != answer }
+        return Analysis(input, InputKind.EQUATION, answer, decimals, single, lenses, parsed, evaluator)
+    }
+
+    /** "x ≈ 1.41" or "≈ −1.41, ≈ 1.41" when a root is not a whole number, else null. */
+    private fun decimalRoots(roots: List<RealRoot>): String? {
+        if (roots.none { it.exact == null || !it.exact.isInteger }) return null
+        return roots.joinToString(listSeparator()) { "≈ " + NumberFormat.decimal(it.approx) }.let { if (roots.size == 1) "x $it" else it }
     }
 
     private fun expressionInX(input: String, parsed: ParsedInput.Expression): Analysis {
@@ -362,11 +379,12 @@ class SmartCalculator(
         }
     }
 
-    /** Linear equations get the classic steps, polynomial ones the algebra steps. */
+    /** Linear equations get the classic steps, polynomial ones the algebra steps, all others those of [EquationSolver]. */
     private fun solveSteps(left: Expr, right: Expr, ev: Evaluator): List<Step> = try {
         LinearSolver.solve(left, right, ev).steps
     } catch (e: NotLinearException) {
-        Algebra.solve(left, right, ev).steps
+        if (Algebra.polynomial(left, ev) != null && Algebra.polynomial(right, ev) != null) Algebra.solve(left, right, ev).steps
+        else EquationSolver.solve(left, right, ev)?.steps ?: throw MathError(tr("No exact solver yet", "Noch kein exakter Löser"))
     }
 
     private fun checkSystem(p: ParsedInput.System): LensContent {

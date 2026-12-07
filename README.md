@@ -12,6 +12,7 @@ Early MVP (phase 1 of the plan). Working today:
 - Exact arithmetic with fractions and arbitrary precision (`0.1 + 0.2` is exactly `0.3`, `1/3 + 1/3 + 1/3` is `1`)
 - Fraction arithmetic with step-by-step explanations
 - Linear equations in `x`, solved with steps and a check
+- Equations with roots, absolute values, logarithms and powers of `x` (`sqrt(x) = 5`, `abs(2x − 1) = 3`, `2^x = 8`, `ln(x) = 2`): the part with `x` is isolated, the function undone, and every solution checked so false ones from squaring are removed. Other equations, such as `2^x = 4 − x`, are solved numerically
 - Systems of linear equations in x, y and z (`x + y = 5; x − y = 1`), solved by elimination with steps, a check, and a graph of the lines
 - Whole-number lenses: prime factors, binary/octal/hex, divisors
 - 2D graphs: a Graph lens on any expression in `x` (and "Graph both sides" on equations), pan and pinch-zoom, up to six functions in colour-blind-safe colours, asymptotes and undefined regions drawn correctly

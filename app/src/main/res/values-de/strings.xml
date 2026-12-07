@@ -104,8 +104,8 @@
 
     <string name="tool_expression_input">Term in x</string>
     <string name="tool_equation_title">Gleichungslöser</string>
-    <string name="tool_equation_subtitle">Lineare, quadratische und Polynomgleichungen sowie lineare Gleichungssysteme</string>
-    <string name="tool_equation_keywords">lösen,gleichung,gleichung lösen,nullstellen,nach x auflösen,polynomgleichung,kubische gleichung,gleichungssystem,lgs</string>
+    <string name="tool_equation_subtitle">Lineare, Polynom-, Wurzel-, Betrags-, Exponential- und Logarithmusgleichungen sowie lineare Gleichungssysteme</string>
+    <string name="tool_equation_keywords">lösen,gleichung,gleichung lösen,nullstellen,nach x auflösen,polynomgleichung,kubische gleichung,wurzelgleichung,betragsgleichung,exponentialgleichung,logarithmusgleichung,gleichungssystem,lgs</string>
     <string name="tool_equation_input">Gleichung in x, oder ein System mit ;</string>
     <string name="tool_quadratic_title">Quadratische Gleichung</string>
     <string name="tool_quadratic_subtitle">Lösungen, Scheitelpunkt und Scheitelpunktform von ax² + bx + c</string>

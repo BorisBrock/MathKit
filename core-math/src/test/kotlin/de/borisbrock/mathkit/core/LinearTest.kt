@@ -76,11 +76,12 @@ class LinearTest {
 
     @Test
     fun `equations without an exact solver can still be graphed`() {
-        val a = ok("2^x = 4 - x")
+        // Periodic equations have infinitely many solutions and no solver yet.
+        val a = ok("2^x = 4 + sin(x)")
         assertEquals("No exact solver yet", a.answer)
         assertEquals(listOf(LensId.GRAPH_BOTH), a.lenses)
         val fs = calc.graphFunctions(a)
-        assertEquals(listOf("2^x", "4 − x"), fs.map { it.text })
+        assertEquals(listOf("2^x", "4 + sin(x)"), fs.map { it.text })
         assertEquals(8.0, fs[0](3.0))
     }
 

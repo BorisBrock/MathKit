@@ -19,11 +19,14 @@ data class SolvedPolynomial(val solution: PolySolution, val steps: List<Step>) {
         PolySolution.All -> tr("Every x is a solution", "Jedes x ist eine Lösung")
         is PolySolution.Roots -> when (s.roots.size) {
             0 -> noRealSolution()
-            1 -> "x = " + s.roots[0].text
-            else -> s.roots.mapIndexed { i, r -> "x${subscript(i + 1)} = ${r.text}" }.joinToString(listSeparator())
+            1 -> named("x", s.roots[0].text)
+            else -> s.roots.mapIndexed { i, r -> named("x${subscript(i + 1)}", r.text) }.joinToString(listSeparator())
         }
     }
 }
+
+/** "x = 2", or "x ≈ 1.38" for a root whose text is already approximate (so not "x = ≈ 1.38"). */
+private fun named(name: String, text: String) = if (text.startsWith("≈")) "$name $text" else "$name = $text"
 
 internal fun noRealSolution() = tr("No real solution", "Keine reelle Lösung")
 

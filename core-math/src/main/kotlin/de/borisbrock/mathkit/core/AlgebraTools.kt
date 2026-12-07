@@ -3,7 +3,7 @@ package de.borisbrock.mathkit.core
 /** The algebra tools of the Tools tab. Each takes the typed text and returns a [ToolResult]. */
 object AlgebraTools {
 
-    /** Solves an equation in x (linear or polynomial), or a linear system in x, y and z. */
+    /** Solves an equation in x (linear, polynomial, or with roots, absolute values, logarithms …), or a linear system in x, y and z. */
     fun solveEquation(input: String): ToolResult {
         val parsed = when (val p = Parser.parse(input)) {
             // A plain expression is read as "expression = 0".
@@ -38,20 +38,35 @@ object AlgebraTools {
                     val value = (s.solution as? LinearSolution.Unique)?.x?.let { NumberFormat.exact(it).replace('−', '-') }
                     ToolResult(listOf(tr("Solution", "Lösung") to answer), s.steps, calculatorText = value)
                 } catch (e: NotLinearException) {
-                    val s = Algebra.solve(parsed.left, parsed.right, ev)
-                    val single = s.roots.singleOrNull()?.exact?.let { NumberFormat.fraction(it).replace('−', '-') }
-                    val label = if (s.roots.size > 1) tr("Solutions", "Lösungen") else tr("Solution", "Lösung")
-                    val answers = buildList {
-                        add(label to s.answer())
-                        if (s.roots.any { it.exact == null }) {
-                            add(tr("Decimal", "Dezimal") to s.roots.joinToString(listSeparator()) { "≈ " + NumberFormat.decimal(it.approx) })
-                        }
+                    val isPolynomial = Algebra.polynomial(parsed.left, ev) != null && Algebra.polynomial(parsed.right, ev) != null
+                    if (isPolynomial) {
+                        val s = Algebra.solve(parsed.left, parsed.right, ev)
+                        rootsResult(s.roots, s.answer(), s.steps, numeric = false)
+                    } else {
+                        val s = EquationSolver.solve(parsed.left, parsed.right, ev) ?: throw MathError(
+                            tr(
+                                "No solver for this equation yet. The graph of both sides shows where they meet.",
+                                "Für diese Gleichung gibt es noch keinen Löser. Der Graph beider Seiten zeigt, wo sie sich treffen.",
+                            )
+                        )
+                        rootsResult(s.roots, s.answer(), s.steps, s.numeric)
                     }
-                    ToolResult(answers, s.steps, calculatorText = single)
                 }
             }
             is ParsedInput.Expression -> error("handled above")
         }
+    }
+
+    private fun rootsResult(roots: List<RealRoot>, answer: String, steps: List<Step>, numeric: Boolean): ToolResult {
+        val single = roots.singleOrNull()?.exact?.let { NumberFormat.fraction(it).replace('−', '-') }
+        val label = if (roots.size > 1) tr("Solutions", "Lösungen") else tr("Solution", "Lösung")
+        val answers = buildList {
+            add(label to answer)
+            if (!numeric && roots.any { it.exact == null }) {
+                add(tr("Decimal", "Dezimal") to roots.joinToString(listSeparator()) { "≈ " + NumberFormat.decimal(it.approx) })
+            }
+        }
+        return ToolResult(answers, steps, calculatorText = single)
     }
 
     fun expand(input: String): ToolResult {
