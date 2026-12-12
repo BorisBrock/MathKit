@@ -49,7 +49,7 @@ class LinearTest {
     fun `fractional solutions stay exact`() {
         val a = ok("3x = 2")
         assertEquals("x = 2/3", a.answer)
-        assertEquals("x = ≈ 0.666666666667", a.alternateAnswer)
+        assertEquals("x ≈ 0.666666666667", a.alternateAnswer)
     }
 
     @Test

@@ -273,6 +273,10 @@
     <string name="settings_angle">Angle unit</string>
     <string name="settings_degrees">Degrees</string>
     <string name="settings_radians">Radians</string>
+    <string name="settings_result_form">Show results as</string>
+    <string name="settings_result_exact">Exact (1/2)</string>
+    <string name="settings_result_decimal">Decimal (0.5)</string>
+    <string name="settings_result_form_hint">Tap a result to switch to the other form.</string>
     <string name="settings_digits">Digits in decimal results</string>
     <string name="settings_digits_hint">Exact results like 1/3 or √2 are not affected.</string>
     <string name="settings_help">Help</string>

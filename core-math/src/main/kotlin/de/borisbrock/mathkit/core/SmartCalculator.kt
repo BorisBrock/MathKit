@@ -88,6 +88,11 @@ class SmartCalculator(
     private val ans: Value? = null,
     /** Stored variables, see [Variables]. */
     private val variables: Map<String, Value> = emptyMap(),
+    /**
+     * Show results as decimals first ("0.5" for 1/2). The exact form stays one
+     * tap away as [Analysis.alternateAnswer].
+     */
+    private val preferDecimal: Boolean = false,
 ) {
 
     private val known: Map<String, Value> = buildMap {
@@ -170,9 +175,10 @@ class SmartCalculator(
                 val exact = NumberFormat.fraction(v.r)
                 val decimal = decimalText(v)
                 val big = v.r.abs() > Rational.ONE
-                if (typedDecimals) {
-                    val lenses = listOfNotNull(LensId.FRACTION, LensId.MIXED.takeIf { big })
-                    Analysis(input, InputKind.NUMBER, decimal, exact, v, lenses, parsed, evaluator)
+                // Typing decimals, or the decimal setting, shows the result as a decimal first.
+                if (typedDecimals || preferDecimal) {
+                    val lenses = listOfNotNull(LensId.STEPS.takeIf { canSteps && !typedDecimals }, LensId.FRACTION, LensId.MIXED.takeIf { big })
+                    Analysis(input, InputKind.NUMBER, decimal, exact, v, lenses.take(MAX_LENSES), parsed, evaluator)
                 } else {
                     val lenses = listOfNotNull(LensId.STEPS.takeIf { canSteps }, LensId.DECIMAL, LensId.MIXED.takeIf { big })
                     Analysis(input, InputKind.FRACTION, exact, decimal, v, lenses.take(MAX_LENSES), parsed, evaluator)
@@ -198,11 +204,11 @@ class SmartCalculator(
         return when (val s = solved.solution) {
             is LinearSolution.Unique -> {
                 val lenses = listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH, LensId.CHECK)
-                val alt = if (s.x is Value.Exact && !s.x.r.isInteger) "x = " + decimalText(s.x) else null
-                // π·x = 2 has an approximate solution: "x ≈ 0.636619772368", not "x = …".
-                val answer = if (s.x is Value.Approx) "x " + decimalText(s.x).let { if (it.startsWith("≈")) it else "= $it" }
-                else "x = " + NumberFormat.exact(s.x)
-                Analysis(input, InputKind.EQUATION, answer, alt, s.x, lenses, parsed, evaluator)
+                // An approximate value reads "x ≈ 0.636619772368", not "x = ≈ …".
+                val decimalForm = "x " + decimalText(s.x).let { if (it.startsWith("≈")) it else "= $it" }
+                val alt = if (s.x is Value.Exact && !s.x.r.isInteger) decimalForm else null
+                val answer = if (s.x is Value.Approx) decimalForm else "x = " + NumberFormat.exact(s.x)
+                equationAnalysis(input, answer, alt, s.x, lenses, parsed)
             }
             LinearSolution.None ->
                 Analysis(input, InputKind.EQUATION, noSolution(), null, null, listOf(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH), parsed, evaluator)
@@ -219,7 +225,7 @@ class SmartCalculator(
         val single = roots.singleOrNull()?.exact?.let { Value.Exact(it) }
         val lenses = listOfNotNull(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH, LensId.CHECK.takeIf { single != null })
         val answer = solved.answer()
-        return Analysis(input, InputKind.EQUATION, answer, decimalRoots(roots)?.takeIf { it != answer }, single, lenses, parsed, evaluator)
+        return equationAnalysis(input, answer, decimalRoots(roots)?.takeIf { it != answer }, single, lenses, parsed)
     }
 
     /** Roots, absolute values, logarithms, powers of x and more, see [EquationSolver]. */
@@ -232,8 +238,13 @@ class SmartCalculator(
         val lenses = listOfNotNull(LensId.SOLVE_STEPS, LensId.GRAPH_BOTH, LensId.CHECK.takeIf { single != null })
         val answer = solved.answer()
         val decimals = if (solved.numeric) null else decimalRoots(roots)?.takeIf { it != answer }
-        return Analysis(input, InputKind.EQUATION, answer, decimals, single, lenses, parsed, evaluator)
+        return equationAnalysis(input, answer, decimals, single, lenses, parsed)
     }
+
+    /** An equation's answer, with exact and decimal form swapped when [preferDecimal] is set. */
+    private fun equationAnalysis(input: String, exact: String, decimal: String?, value: Value?, lenses: List<LensId>, parsed: ParsedInput): Analysis =
+        if (preferDecimal && decimal != null) Analysis(input, InputKind.EQUATION, decimal, exact, value, lenses, parsed, evaluator)
+        else Analysis(input, InputKind.EQUATION, exact, decimal, value, lenses, parsed, evaluator)
 
     /** "x ≈ 1.41" or "≈ −1.41, ≈ 1.41" when a root is not a whole number, else null. */
     private fun decimalRoots(roots: List<RealRoot>): String? {
@@ -266,6 +277,12 @@ class SmartCalculator(
             SystemSolution.None -> noSolution()
             SystemSolution.Infinite -> tr("Infinitely many solutions", "Unendlich viele Lösungen")
         }
+        // "x = 0.5, y ≈ 0.333333333333" when a value is not a whole number.
+        val decimals = (solved.solution as? SystemSolution.Unique)?.values
+            ?.takeIf { values -> values.values.any { it !is Value.Exact || !it.r.isInteger } }
+            ?.entries?.joinToString(listSeparator()) { (name, v) ->
+                decimalText(v).let { if (it.startsWith("≈")) "$name $it" else "$name = $it" }
+            }
         val canGraph = solved.unknowns == listOf("x", "y") &&
             LinearSystemSolver.lines(parsed.equations, evaluator).isNotEmpty()
         val lenses = listOfNotNull(
@@ -273,7 +290,8 @@ class SmartCalculator(
             LensId.GRAPH.takeIf { canGraph },
             LensId.CHECK.takeIf { solved.solution is SystemSolution.Unique },
         )
-        return Analysis(input, InputKind.SYSTEM, answer, null, null, lenses, parsed, evaluator)
+        return if (preferDecimal && decimals != null) Analysis(input, InputKind.SYSTEM, decimals, answer, null, lenses, parsed, evaluator)
+        else Analysis(input, InputKind.SYSTEM, answer, decimals, null, lenses, parsed, evaluator)
     }
 
     private fun solveSystem(parsed: ParsedInput.System): SolvedSystem = try {

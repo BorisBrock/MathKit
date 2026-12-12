@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import de.borisbrock.mathkit.data.HistoryEntry
 import de.borisbrock.mathkit.data.NotebookData
 import de.borisbrock.mathkit.data.NotebookStore
+import de.borisbrock.mathkit.data.SettingsStore
 import de.borisbrock.mathkit.data.StoredVariable
 import de.borisbrock.mathkit.core.Analysis
 import de.borisbrock.mathkit.core.AngleUnit
@@ -71,6 +72,7 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
 
     private val store = NotebookStore(File(app.filesDir, "notebook.json"))
     private val saveLock = Mutex()
+    private val settings = SettingsStore.get(app)
 
     init {
         viewModelScope.launch {
@@ -96,7 +98,7 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
         get() = variableValues + listOfNotNull(ans?.let { "ans" to it })
 
     private fun calculator(unit: AngleUnit = _state.value.angleUnit, ansValue: Value? = ans) =
-        SmartCalculator(unit, ansValue, variableValues)
+        SmartCalculator(unit, ansValue, variableValues, settings.settings.value.decimalResults)
 
     private fun persist() {
         val s = _state.value

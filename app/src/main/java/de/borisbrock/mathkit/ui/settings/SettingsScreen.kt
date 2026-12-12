@@ -121,6 +121,14 @@ fun SettingsScreen(
                     onSelect = onAngleUnit,
                 )
                 Choice(
+                    R.string.settings_result_form,
+                    options = listOf(false, true),
+                    selected = settings.decimalResults,
+                    label = { stringResource(if (it) R.string.settings_result_decimal else R.string.settings_result_exact) },
+                    onSelect = store::setDecimalResults,
+                    hint = stringResource(R.string.settings_result_form_hint),
+                )
+                Choice(
                     R.string.settings_digits,
                     options = DigitChoices,
                     selected = settings.digits.takeIf { it in DigitChoices } ?: DigitChoices.last(),

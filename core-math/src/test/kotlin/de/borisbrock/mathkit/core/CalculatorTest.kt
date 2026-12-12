@@ -88,6 +88,37 @@ class CalculatorTest {
     }
 
     @Test
+    fun `decimal setting shows decimals first and keeps the exact form one tap away`() {
+        val calc = SmartCalculator(preferDecimal = true)
+        val half = (calc.analyze("1/2") as CalcResult.Ok).analysis
+        assertEquals("0.5", half.answer)
+        assertEquals("1/2", half.alternateAnswer)
+        assertEquals(listOf(LensId.STEPS, LensId.FRACTION), half.lenses)
+        val third = (calc.analyze("1/3") as CalcResult.Ok).analysis
+        assertEquals("≈ 0.333333333333", third.answer)
+        assertEquals("1/3", third.alternateAnswer)
+        assertEquals("0.5", calc.preview("1/2"))
+        // Whole numbers have no decimal form to switch to.
+        val whole = (calc.analyze("6/3") as CalcResult.Ok).analysis
+        assertEquals("2", whole.answer)
+        assertEquals(null, whole.alternateAnswer)
+    }
+
+    @Test
+    fun `decimal setting applies to equations and systems`() {
+        val calc = SmartCalculator(preferDecimal = true)
+        val linear = (calc.analyze("3x = 2") as CalcResult.Ok).analysis
+        assertEquals("x ≈ 0.666666666667", linear.answer)
+        assertEquals("x = 2/3", linear.alternateAnswer)
+        val quadratic = (calc.analyze("x^2 = 2") as CalcResult.Ok).analysis
+        assertTrue(quadratic.answer.contains("≈ 1.41421356237"), quadratic.answer)
+        assertTrue(quadratic.alternateAnswer!!.contains("√2"), quadratic.alternateAnswer)
+        val system = (calc.analyze("x + y = 1; x - y = 0") as CalcResult.Ok).analysis
+        assertEquals("x = 0.5, y = 0.5", system.answer)
+        assertEquals("x = 1/2, y = 1/2", system.alternateAnswer)
+    }
+
+    @Test
     fun `trig at well-known angles is exact in degrees`() {
         assertEquals("1/2", ok("sin(30)").answer)
         assertEquals("0", ok("cos(90)").answer)

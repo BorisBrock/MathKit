@@ -271,6 +271,10 @@
     <string name="settings_angle">Winkeleinheit</string>
     <string name="settings_degrees">Grad</string>
     <string name="settings_radians">Bogenmaß</string>
+    <string name="settings_result_form">Ergebnisse anzeigen als</string>
+    <string name="settings_result_exact">Exakt (1/2)</string>
+    <string name="settings_result_decimal">Dezimal (0,5)</string>
+    <string name="settings_result_form_hint">Tippe auf ein Ergebnis, um zur anderen Form zu wechseln.</string>
     <string name="settings_digits">Stellen in Dezimalergebnissen</string>
     <string name="settings_digits_hint">Exakte Ergebnisse wie 1/3 oder √2 bleiben, wie sie sind.</string>
     <string name="settings_help">Hilfe</string>

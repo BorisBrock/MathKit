@@ -22,6 +22,8 @@ data class AppSettings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     /** Significant digits shown in decimal results. */
     val digits: Int = NumberFormat.SIGNIFICANT_DIGITS,
+    /** Show calculator results as decimals first (0.5 instead of 1/2). */
+    val decimalResults: Boolean = false,
     /** False until the short introduction has been shown once. */
     val introSeen: Boolean = false,
 )
@@ -44,6 +46,7 @@ class SettingsStore private constructor(context: Context) {
     private fun load() = AppSettings(
         theme = prefs.getString(KEY_THEME, null)?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
         digits = prefs.getInt(KEY_DIGITS, NumberFormat.SIGNIFICANT_DIGITS),
+        decimalResults = prefs.getBoolean(KEY_DECIMAL_RESULTS, false),
         introSeen = prefs.getBoolean(KEY_INTRO, false),
     )
 
@@ -56,6 +59,11 @@ class SettingsStore private constructor(context: Context) {
         prefs.edit().putInt(KEY_DIGITS, digits).apply()
         NumberFormat.significantDigits = digits
         _settings.update { it.copy(digits = digits) }
+    }
+
+    fun setDecimalResults(decimal: Boolean) {
+        prefs.edit().putBoolean(KEY_DECIMAL_RESULTS, decimal).apply()
+        _settings.update { it.copy(decimalResults = decimal) }
     }
 
     fun setIntroSeen(seen: Boolean) {
@@ -97,6 +105,7 @@ class SettingsStore private constructor(context: Context) {
     companion object {
         private const val KEY_THEME = "theme"
         private const val KEY_DIGITS = "digits"
+        private const val KEY_DECIMAL_RESULTS = "decimal_results"
         private const val KEY_INTRO = "intro_seen"
         private const val KEY_LANGUAGE = "language"
 
